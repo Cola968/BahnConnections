@@ -1,6 +1,8 @@
 # V58.0 · Neue Oberfläche und verlässliche Anschlüsse
 
-- Neue Oberfläche in Gelb und Schwarz nach dem Vorbild des Abfahrtsplans, neues Logo, Dark Mode nach Systemeinstellung.
+- Minimalistische Oberfläche in Weiß und Schwarz, Gelb nur für Logo und Auswahl. Neues Logo, Dark Mode nach Systemeinstellung.
+- Züge tragen einen schmalen Strich in ihrer Linienfarbe statt farbiger Kästen, die Karte ist entsättigt.
+- „Tag früher/später“ und „Reiseplanung teilen“ liegen jetzt unter „Optionen“.
 - Suchergebnisse als Liste mit aufklappbarem Reiseverlauf, dazu „Früher“ und „Später“.
 - Abfahrtstafel in der Reihenfolge Zeit, Zug, Ziel, Gleis; Pünktliches bleibt neutral.
 - Die App startet auf allen Geräten mit der Verbindungssuche. „Zurück“ verlässt sie von dort.

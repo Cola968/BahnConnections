@@ -368,3 +368,40 @@ html:root:root body .app-shell .map-menu-popover .map-filter-master { flex-direc
 html:root:root body .app-shell .map-menu-popover .map-filter-master>span { flex:1 1 auto; width:auto; }
 html:root:root body .install-page .brand-mark { box-shadow:none; border-radius:0; background:none; }
 html:root:root body .app-shell .live-board .board-destination>b { hyphens:auto; overflow-wrap:break-word; word-break:normal; }
+
+/* ------------------------------------------------------------------
+   Less of everything: white header, line colour as a thin mark, fewer rules.
+   Yellow only marks the logo and the current choice. */
+html:root:root body .app-shell .topbar { border-bottom:1px solid var(--line-subtle)!important; background:var(--paper)!important; color:var(--ink); }
+html:root:root body .app-shell .topbar>.station-search { background:var(--soft)!important; }
+html:root:root body .app-shell .topbar :is(.round-button,.mobile-map-view-button):hover { background:var(--soft)!important; }
+@media (min-width:1024px) { html:root:root body .app-shell .desktop-navigation>button.active { box-shadow:inset 0 -3px 0 var(--signal); } }
+
+/* A train is its name plus a mark in its line colour. */
+html:root:root body :is(.jr-line,.jr-strip span,.app-shell .service-logo) { padding:0 0 0 7px!important; border:0!important; border-left:3px solid var(--line-color)!important; border-radius:0!important; background:none!important; color:var(--ink)!important; }
+html:root:root body .app-shell .service-logo { width:auto!important; min-width:0!important; height:auto!important; min-height:0!important; justify-content:flex-start!important; font-size:.9375rem!important; line-height:1.25!important; }
+html:root:root body .board-row-summary .board-service>b { padding-left:10px; }
+html:root:root body .jr-strip { flex-wrap:wrap; gap:2px 14px; }
+html:root:root body .jr-strip span { flex:0 0 auto!important; min-width:0; font-size:.9375rem; }
+.jr-stop:not(:last-child)::before { left:79px; width:2px; }
+.jr-stop-end>i { width:10px; height:10px; margin-top:6px; border-width:2px; }
+html:root:root body .jr-transfer { padding:4px 0 8px 12px; margin:0 0 10px 74px; background:none; }
+html:root:root body .jr-tools { border-top:0; background:none; }
+html:root:root body .jr-tools button { color:var(--muted); font-weight:500; }
+html:root:root body .jr-status[data-tone="ok"] { color:var(--muted); }
+html:root:root body .jr-actions { display:flex; flex-wrap:wrap; gap:0 24px; border-top:0; margin-top:4px; }
+html:root:root body .jr-actions .journey-export[open] { flex-basis:100%; }
+html:root:root body .app-shell .board-primary-bar { background:none; border-bottom:1px solid var(--line-subtle); }
+html:root:root body .app-shell .board-table-head { border-bottom:1px solid var(--line-subtle); }
+html:root:root body .app-shell .station-section-tabs button { font-weight:500; }
+
+/* Planner: two fields on lines instead of a framed box. */
+html:root:root body .app-shell .planner-panel .route-search-pair { border:0!important; border-bottom:1px solid var(--line)!important; border-radius:0!important; background:none!important; }
+html:root:root body .app-shell .planner-panel .planner-date-trigger { padding-inline:0; border:0!important; border-bottom:1px solid var(--line)!important; border-radius:0!important; background:none!important; }
+html:root:root body .app-shell .planner-panel :is(.route-options,.planner-saved-routes) { margin:0!important; border:0!important; }
+html:root:root body .app-shell .planner-panel .planner-footer { border-top:0!important; }
+html:root:root body .app-shell .planner-origin-location svg { display:none; }
+
+/* The map stays in the background so routes and stations carry the colour. */
+html[data-theme="light"] .map-canvas .leaflet-tile-pane { filter:saturate(.18) brightness(1.06) contrast(.9); }
+html:root:root body .settings-dialog :is(.settings-section-heading>p,.settings-tabs svg) { display:none; }

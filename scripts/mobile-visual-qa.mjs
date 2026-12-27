@@ -712,7 +712,7 @@ try {
         const topHit=document.elementFromPoint(t.x+t.width/2,t.y+t.height/2);
         return {tabsAboveContent:t.bottom<=c.top+1,headerAboveTabs:h.bottom<=t.top+10,
           tabHit:Boolean(topHit&&(tabs===topHit||tabs.contains(topHit))),
-          headerTitleDoesNotCollide:(()=>{const title=heading.querySelector('h2').getBoundingClientRect(),subtitle=heading.querySelector('.settings-subtitle').getBoundingClientRect(),close=heading.querySelector('button').getBoundingClientRect();return title.bottom<=subtitle.top+1 && title.right<close.left+2 && subtitle.right<close.left+2})(),
+          headerTitleDoesNotCollide:(()=>{const title=heading.querySelector('h2').getBoundingClientRect(),close=heading.querySelector('button').getBoundingClientRect();return title.right<=close.left+1;})(),
           contentScrollable:content.scrollHeight>content.clientHeight+5,
           bodyScroll:content.scrollTop,viewportHeight:innerHeight,dialogHeight:d.getBoundingClientRect().height};
       })()`);

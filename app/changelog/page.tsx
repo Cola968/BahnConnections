@@ -2,7 +2,7 @@
 import {APP_VERSION_LABEL} from "../app-version";
 const releases=[
  {version:"V58.0",date:"Dezember 2026 · Beta",current:true,lead:"Neue Oberfläche und verlässliche Anschlüsse.",tags:["Design","Anschlüsse","Offline"],changes:[
-  ["Neue Oberfläche","Gelb und Schwarz wie der Abfahrtsplan am Bahnhof, dazu ein Dark Mode nach Systemeinstellung."],
+  ["Neue Oberfläche","Minimalistisch in Weiß und Schwarz, Gelb nur für die Auswahl, dazu ein Dark Mode nach Systemeinstellung."],
   ["Alle Verbindungen im Blick","Ergebnisse als Liste mit Zeiten, Umstiegen, Linien und Gleis. Früher und Später suchen direkt weiter."],
   ["Anschluss verpasst?","Verpasste Anschlüsse und Ausfälle werden gemeldet, die Suche startet auf Wunsch ab dort neu."],
   ["Verbindung beobachten","Änderungen an Zeit und Gleis melden, solange die App geöffnet ist."],

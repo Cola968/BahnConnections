@@ -1,5 +1,5 @@
 /* Shared colour, type and rhythm. Surfaces are flat and opaque.
-   Yellow is the departure poster: it marks the header and the current choice.
+   Yellow marks only the logo and the current choice.
    Black marks actions, red cancellations and faults, amber delays. */
 :root {
   --ink:#141414; --muted:#5c5c5c; --paper:#ffffff; --soft:#f2f2f2; --line:#c9c9c9;

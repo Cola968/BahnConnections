@@ -109,7 +109,7 @@ assert.match(page,/setJourneyDeparture\(""\); setArriveBy\(false\)/);
 assert.match(page,/setArriveBy\(false\); setMaxChanges\(5\); setTransferMinutes\(0\)/);
 assert.match(page,/onNow:\(\) =>/);
 const searchComponent=source("app/journey-search.tsx");
-assert.match(searchComponent,/Jetzt abfahren/);
+assert.match(searchComponent,/aria-label="Abfahrt auf jetzt setzen"/);
 const stationLines=source("app/station-lines.tsx");
 assert.match(stationLines,/station-line-copy/);
 const inspector=source("app/live-trip-inspector.tsx");

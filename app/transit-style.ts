@@ -49,7 +49,7 @@ export function serviceColors(category: RailCategory, routeColor?: string, route
 
 export function serviceBadgeStyle(category: RailCategory, routeColor?: string, routeTextColor?: string, lineName?: string, networkHint?: string): CSSProperties {
   const colors = serviceColors(category, routeColor, routeTextColor, lineName, networkHint);
-  return { backgroundColor:colors.background, borderColor:colors.background, color:colors.text };
+  return { backgroundColor:colors.background, borderColor:colors.background, color:colors.text, "--line-color":colors.background } as CSSProperties;
 }
 
 export function cleanDestination(value?: string) {

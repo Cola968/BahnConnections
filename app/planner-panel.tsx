@@ -30,7 +30,7 @@ export function PlannerPanel(props:PlannerPanelProps) {
         {props.recent.map(route=><button type="button" key={route.id} onClick={()=>props.onRecent(route)}>{route.from.name} → {route.to.name}</button>)}
       </section>}
       <details className="planner-saved-routes" open={props.routes.length ? true : undefined}>
-        <summary>Pendelstrecken <span>{props.routes.length ? `${props.routes.length} gespeichert` : "Strecke speichern"}</span></summary>
+        <summary>Pendelstrecken <span>{props.routes.length || ""}</span></summary>
         <button type="button" className="settings-link" onClick={props.onSave} disabled={!search.canSearch}>+ Diese Pendelstrecke speichern</button>
         {props.saveMessage&&<p role="status" className="settings-message">{props.saveMessage}</p>}
         <SavedRoutesPanel routes={props.routes} onOpen={props.onOpenRoute} onRemove={props.onRemoveRoute}/>

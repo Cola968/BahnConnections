@@ -66,7 +66,7 @@ export function SettingsDialog(p:Props) {
 
   return <dialog ref={dialog} className="settings-dialog settings-dialog-v48" aria-labelledby="settings-title" onCancel={p.onClose} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)p.onClose();}}}>
     <header className="settings-heading">
-      <div className="settings-heading-copy"><h2 id="settings-title">Einstellungen</h2><p className="settings-subtitle">Passe die App an dich an</p></div>
+      <div className="settings-heading-copy"><h2 id="settings-title">Einstellungen</h2></div>
       <button type="button" className="round-button" onClick={p.onClose} aria-label="Einstellungen schließen"><UiIcon name="close"/></button>
     </header>
     <nav className="settings-tabs" aria-label="Einstellungsbereiche" style={{"--settings-tab-index":tabIndex,"--settings-tab-offset":`${tabIndex*100}%`} as CSSProperties}>
@@ -80,8 +80,7 @@ export function SettingsDialog(p:Props) {
           <span className="profile-avatar" aria-hidden={!avatarDataUrl}>{avatarDataUrl ? <img src={avatarDataUrl} alt="Dein Profilbild · Vorschau"/> : (name.trim().split(/\s+/).map(item=>item[0]).slice(0,2).join("").toLocaleUpperCase("de")||<UiIcon name="user"/>)}</span>
           <div><h3>{p.profile.name||"Dein Profil"}</h3><p>{p.favoriteCount} Favoriten, {p.savedRoutes.length} Pendelstrecken{(homeStation?.name || p.profile.homeStationName) ? ` · ${homeStation?.name || p.profile.homeStationName}` : ""}{p.profile.favoriteLine ? ` · ${p.profile.favoriteLine}` : ""}</p></div>
         </div>
-        <div className="settings-section-heading settings-profile-intro"><h3><UiIcon name="user"/> Dein Profil</h3><p>Diese Daten bleiben lokal auf deinem Gerät.</p></div>
-        <form onSubmit={save} className="profile-form">
+                <form onSubmit={save} className="profile-form">
           <label><span>Name</span><input autoComplete="nickname" maxLength={40} value={name} onChange={event=>setName(event.target.value)} placeholder="Wie heißt du?"/></label>
           <label className="profile-photo-picker"><span>Profilbild (auch im App-Header sichtbar)</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>void choosePhoto(event.target.files?.[0])}/>{avatarDataUrl && <button type="button" className="settings-link" onClick={()=>setAvatarDataUrl("")}>Bild entfernen</button>}<small>Das Bild wird nach „Speichern“ oben rechts angezeigt und bleibt auf diesem Gerät.</small></label>
           <label><span>Heimatbahnhof</span><input type="text" list="home-station-suggestions" maxLength={100} value={homeText} onChange={event=>setHomeText(event.target.value)} placeholder="Bahnhof eingeben, z. B. Berlin Hbf"/><datalist id="home-station-suggestions">{suggestions.map(station=><option key={station.id} value={station.name}/>)}</datalist><small>Passende Bahnhöfe können direkt geöffnet werden.</small></label>
@@ -103,7 +102,7 @@ export function SettingsDialog(p:Props) {
         <section className="settings-group">
           <div className="settings-section-heading"><h3><UiIcon name="sun"/> {p.language==="en"?"Appearance":"Darstellung"}</h3><p>{p.language==="en"?"Theme, readability and motion.":"Helligkeit, Lesbarkeit und Bewegung."}</p></div>
           <div className="theme-choice" aria-label="Farbschema">{(["light","dark"] as const).map(theme=><button key={theme} aria-pressed={p.theme===theme} className={p.theme===theme ? "active" : ""} onClick={()=>p.onTheme(theme)}><UiIcon name={theme==="light"?"sun":"moon"}/><span>{theme==="light"?"Hell":"Dunkel"}</span></button>)}</div>
-          <label className="settings-scale-choice"><span><b>Schriftgröße</b><small>Standard ist jetzt kompakt, jederzeit veränderbar</small></span><select value={p.fontScale} onChange={event=>p.onFontScale(event.target.value as "compact"|"normal"|"large")}><option value="compact">Kompakt (Standard)</option><option value="normal">Normal</option><option value="large">Groß</option></select></label>
+          <label className="settings-scale-choice"><span><b>Schriftgröße</b></span><select value={p.fontScale} onChange={event=>p.onFontScale(event.target.value as "compact"|"normal"|"large")}><option value="compact">Kompakt (Standard)</option><option value="normal">Normal</option><option value="large">Groß</option></select></label>
           <label className="settings-scale-choice"><span><b>{p.language==="en"?"Language":"Sprache"}</b><small>{p.language==="en"?"English UI (beta) · navigation and journey planner":"Sprache der App-Oberfläche"}</small></span><select aria-label="Sprache wählen" value={p.language} onChange={e=>p.onLanguage(e.target.value==="en"?"en":"de")}><option value="de">Deutsch</option><option value="en">English (Beta)</option></select></label>
           <Toggle label="Hoher Kontrast" description="Stärkere Trennung von Text und Flächen" checked={p.highContrast} onChange={p.onContrast}/>
           <Toggle label="Animationen reduzieren" description="Weniger Bewegung bei Sheets und Navigation" checked={p.reducedMotion} onChange={p.onReducedMotion}/>
