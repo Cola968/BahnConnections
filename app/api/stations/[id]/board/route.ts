@@ -7,7 +7,7 @@ type TransitousPlace = { name?:string; lat?:number; lon?:number };
 type DbLocation = { id?:string; name?:string; type?:string; location?:{ latitude?:number; longitude?:number } };
 
 async function json<T>(url: URL, signal?:AbortSignal) {
-  const response = await fetch(url, { signal, headers:{ Accept:"application/json", "User-Agent":"BahnConnections/24" } });
+  const response = await fetch(url, { signal, headers:transitousRequestHeaders() });
   if (!response.ok) throw new Error(`${url.hostname} ${response.status}`);
   return await response.json() as T;
 }

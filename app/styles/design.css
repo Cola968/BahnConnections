@@ -367,3 +367,4 @@ html:root:root body .release-page .release-changes article>span:first-child { di
 html:root:root body .app-shell .map-menu-popover .map-filter-master { flex-direction:row!important; flex-wrap:nowrap; }
 html:root:root body .app-shell .map-menu-popover .map-filter-master>span { flex:1 1 auto; width:auto; }
 html:root:root body .install-page .brand-mark { box-shadow:none; border-radius:0; background:none; }
+html:root:root body .app-shell .live-board .board-destination>b { hyphens:auto; overflow-wrap:break-word; word-break:normal; }

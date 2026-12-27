@@ -2,7 +2,7 @@
 
 import { boardDelayStatistics } from "./board-statistics";
 import { safeBoardAlertHeaders, safeBoardMetadata } from "./board-verification";
-import { boardDedupeKey } from "./board-dedup";
+import { boardDedupeKey, mergeRepeatedTrains } from "./board-dedup";
 import { readPreferenceIds, writePreference } from "./local-preferences";
 import { matchesBoardDelayFilter, type BoardDelayFilter } from "./board-delay-filter";
 import { readBoardStream } from "./board-stream";
@@ -81,6 +81,7 @@ type TransitousEntry = {
   tripTo?: { name?: string };
   displayName?: string;
   routeShortName?: string;
+  tripShortName?: string;
   routeLongName?: string;
   routeId?: string;
   routeColor?: string;
@@ -211,7 +212,7 @@ function boardResult(payload:BoardPayload,kind:BoardKind) {
   const arrivals=kind==="arrival";
   // One malformed row must not blank the complete live board.
   const validRows=Array.isArray(payload.stopTimes) ? payload.stopTimes.filter(entry=>entry && entry.place && typeof entry.place==="object" && !Array.isArray(entry.place)) : [];
-  const entries = validRows.map((entry): BoardEntry => ({
+  const entries = mergeRepeatedTrains(validRows,arrivals).map((entry): BoardEntry => ({
     tripId: safeBoardText(entry.tripId),
     kind,
     when: safeBoardText(arrivals ? entry.place.arrival : entry.place.departure),

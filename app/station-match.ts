@@ -11,6 +11,16 @@ export function stationDistanceMeters(a:NamedPoint,b:NamedPoint) {
   const h=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;
   return 6371000*2*Math.asin(Math.sqrt(Math.min(1,h)));
 }
+/** The place words of a name, without region suffixes in parentheses and generic words such as "Bahnhof". */
+function coreWords(name = "") {
+  return stationNameKey(name.replace(/\([^)]*\)/g," ")).split(" ").filter(word=>word&&!["bahnhof","bf","db"].includes(word));
+}
+/** "Schweich DB" and "Schweich, Bahnhof" 34 m apart are one stop: all words of the shorter name must occur in the longer one. */
+function sameStopOnSite(a:NamedPoint,b:NamedPoint,distance:number) {
+  if(distance>150)return false;
+  const [short,long]=[coreWords(a.name),coreWords(b.name)].sort((x,y)=>x.length-y.length);
+  return short.join("").length>=5&&short.every(word=>long.includes(word));
+}
 export function chooseStationMatch<T extends NamedPoint>(station:NamedPoint,candidates:T[]):T|null {
   const key=stationNameKey(station.name);
   if(!key)return null;
@@ -22,7 +32,7 @@ export function chooseStationMatch<T extends NamedPoint>(station:NamedPoint,cand
     // Require the same complete words and the existing geographic bound.
     const exact=name===key||name.split(' ').sort().join(' ')===key.split(' ').sort().join(' ');
     const qualified=key.length>=8&&name.length>=8&&(name.startsWith(key+' ')||key.startsWith(name+' '));
-    return distance<=1200&&(exact||qualified)?[{item,distance,score:exact?2:1}]:[];
+    return distance<=1200&&(exact||qualified||sameStopOnSite(station,item,distance))?[{item,distance,score:exact?2:1}]:[];
   }).sort((a,b)=>b.score-a.score||a.distance-b.distance);
   const [first]=ranked;
   if(!first)return null;

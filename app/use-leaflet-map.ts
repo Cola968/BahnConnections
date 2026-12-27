@@ -23,7 +23,7 @@ export function useLeafletMap(){
       const map = L.map(mapElementRef.current, { zoomControl: false, minZoom: 4, maxBoundsViscosity: 0.35 }).setView([51.15, 10.35], 6);
       L.control.zoom({ position: "bottomright" }).addTo(map);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18, updateWhenIdle:true, updateWhenZooming:false, attribution: "© OpenStreetMap contributors",
+        maxZoom: 18, updateWhenIdle:true, updateWhenZooming:false, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
       }).addTo(map);
       map.createPane("rail-routes").style.zIndex = "390";
       routeRendererRef.current = L.canvas({ pane:"rail-routes", padding:.2 });

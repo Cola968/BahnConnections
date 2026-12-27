@@ -16,6 +16,11 @@ assert.equal(chooseStationMatch(berlin,[{name:'Berlin Ostbahnhof',lat:52.5251,lo
 assert.equal(chooseStationMatch(berlin,[{...berlin,lat:52.52,lon:13.37},{...berlin,lat:52.53,lon:13.37}]),null,'Equally close distinct stations are ambiguous');
 assert.equal(chooseStationMatch(berlin,[{...berlin,lat:51}]),null);
 assert.equal(chooseStationMatch(berlin,[{...berlin,lat:52.5291},{...berlin,lat:52.52911},{...berlin,lat:52.52108}]),null,'Geographic duplicates cannot mask a third ambiguous station');
+const schweich={name:'Schweich DB',lat:49.82,lon:6.75};
+assert.ok(chooseStationMatch(schweich,[{name:'Schweich, Bahnhof',lat:49.8203,lon:6.75}]),'Generic words must not hide a stop on the same site');
+assert.ok(chooseStationMatch({name:'Zwingenberg (Baden)',lat:49.4,lon:9},[{name:'Zwingenberg/Bd, Bahnhof',lat:49.4,lon:9}]),'Region suffixes differ between sources');
+assert.equal(chooseStationMatch(schweich,[{name:'Schweich, Bahnhof',lat:49.824,lon:6.75}]),null,'The looser name rule only applies on site');
+assert.equal(chooseStationMatch(schweich,[{name:'Föhren, Bahnhof',lat:49.82,lon:6.75}]),null,'Generic words alone never match');
 const trip={points:[[52,13],[52.001,13.001],[53,14],[53.001,14.001]],departure:planned,arrival:late};
 assert.ok(pointOnTrip(trip,0),'Keep valid geometry before a gap');assert.equal(pointOnTrip(trip,.5),null);assert.ok(pointOnTrip(trip,1),'Keep valid geometry after a gap');
 assert.ok(trailForTrip(trip,1).every(p=>p[0]>=53),'Trail cannot bridge a preceding geometry gap');

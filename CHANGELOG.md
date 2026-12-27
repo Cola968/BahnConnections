@@ -5,6 +5,8 @@
 - Abfahrtstafel in der Reihenfolge Zeit, Zug, Ziel, Gleis; Pünktliches bleibt neutral.
 - Die App startet auf allen Geräten mit der Verbindungssuche. „Zurück“ verlässt sie von dort.
 - Schriftgröße nur noch zentral in den Einstellungen statt je Fenster.
+- Mehr Bahnhöfe werden trotz abweichender Schreibweise in der Datenquelle gefunden.
+- Züge, die die Quelle doppelt liefert, stehen nur noch einmal auf der Tafel.
 - Verpasste Anschlüsse werden erkannt (vorher als „0 Min. Umstieg“ angezeigt); Fußwege zählen mit.
 - „Ab hier neu suchen“ bei Ausfall oder verpasstem Anschluss.
 - Verbindung beobachten: Verspätung, Gleiswechsel und Ausfall, solange die App geöffnet ist.
