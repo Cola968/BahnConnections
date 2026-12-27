@@ -27,8 +27,7 @@
 .radar-data-notice {
   position:absolute; top:76px; left:50%; transform:translateX(-50%); z-index:var(--z-header);
   max-width:calc(100% - 32px); margin:0; padding:8px 12px; border:1px solid var(--glass-stroke);
-  border-radius:var(--radius-control); color:var(--warning); background:var(--glass-scroll-edge);
-  backdrop-filter:var(--glass-filter-strong); font-size:.8125rem; text-align:center;
+  border-radius:var(--radius-control); color:var(--warning); background:var(--glass-scroll-edge); font-size:.8125rem; text-align:center;
 }
 .live-trip-card .track-button { min-height:44px; }
 .live-trip-card .track-button:disabled { opacity:.6; cursor:default; }

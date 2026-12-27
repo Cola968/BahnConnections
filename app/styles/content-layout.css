@@ -21,8 +21,6 @@
   flex:0 0 auto;
   margin-bottom:0;
   background:var(--paper);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
 }
 .app-shell .floating-panel>.panel-body {
   flex:1 1 auto;

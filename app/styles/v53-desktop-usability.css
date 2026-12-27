@@ -42,7 +42,6 @@
   padding:14px 14px 12px!important;margin:8px 0 14px!important;
   border-radius:16px;border:1px solid var(--glass-stroke);
   background:var(--glass-clear)!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:inset 0 1px 0 var(--glass-highlight-soft)!important;
 }
 .app-shell .board-filter-panel .board-filter-heading {
@@ -94,8 +93,7 @@
 .app-shell .live-filter-popover.map-menu-popover.detached {
   width:min(314px,calc(100vw - 24px))!important;max-height:min(65dvh,490px);
   display:grid;gap:9px;padding:14px;border-radius:18px;
-  background:linear-gradient(135deg,var(--glass-highlight-soft),transparent 55%),var(--glass-sheet-expanded)!important;
-  -webkit-backdrop-filter:var(--glass-filter-strong);backdrop-filter:var(--glass-filter-strong);
+  background:var(--paper)!important;
   border:1px solid var(--glass-stroke);box-shadow:var(--glass-shadow);
 }
 .app-shell .live-filter-popover>.map-menu-dismiss {margin-bottom:0;}

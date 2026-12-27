@@ -2,6 +2,7 @@
 
 import type { LiveJourney } from "./live-journey";
 import {useState} from "react";
+import { transferAt } from "./transfer-safety";
 import {sortJourneys,walkingMinutes,journeyDateRange,type JourneySort} from "./journey-tools";
 import { formatDuration } from "./network-data";
 import { UiIcon } from "./ui-icon";
@@ -32,16 +33,17 @@ export function JourneyAlternatives({ journeys, selected, limit, label, onSelect
   </details>;
 }
 
-export function TransferNotice({ journey, index, minutes }: {journey:LiveJourney; index:number; minutes:number}) {
+export function TransferNotice({ journey, index }: {journey:LiveJourney; index:number}) {
   const previous = journey.transitLegs[index];
   const next = journey.transitLegs[index + 1];
-  if (!next) return null;
-  const walking = journey.legs.filter(leg => leg.category === "walk" && new Date(leg.startTime) >= new Date(previous.endTime) && new Date(leg.endTime) <= new Date(next.startTime)).reduce((seconds,leg) => seconds + leg.durationSeconds,0);
-  return <div className={`transfer-step ${minutes < 7 ? "risk" : minutes < 12 ? "medium" : "good"}`}>
-    <span><b>{minutes < 0 ? "Anschluss voraussichtlich verpasst" : `${minutes} Min. Umstieg in ${compactStationLabel(previous.to.name) ?? previous.to.name}`}</b>
+  const transfer = transferAt(journey, index);
+  if (!next || !transfer) return null;
+  const { waitMinutes, walkMinutes, level } = transfer;
+  const station = compactStationLabel(previous.to.name) ?? previous.to.name;
+  return <div className={`transfer-step ${level === "missed" || level === "tight" ? "risk" : level === "ok" ? "medium" : "good"}`}>
+    <span><b>{level === "missed" ? `Anschluss in ${station} voraussichtlich verpasst` : `${waitMinutes} Min. Umstieg in ${station}`}</b>
       <span className="transfer-times"><span>Ankunft <RealtimeTime scheduled={previous.scheduledEndTime} actual={previous.endTime} realtime={previous.realtime} cancelled={previous.cancelled || previous.to.cancelled} cancellationLabel={previous.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact /> · <RealtimePlatform scheduled={previous.to.scheduledTrack} actual={previous.to.track} /></span><span>Abfahrt <RealtimeTime scheduled={next.scheduledStartTime} actual={next.startTime} realtime={next.realtime} cancelled={next.cancelled || next.from.cancelled} cancellationLabel={next.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact /> · <RealtimePlatform scheduled={next.from.scheduledTrack} actual={next.from.track} /></span></span>
-      <small>{next.name}{walking ? ` · ${Math.ceil(walking / 60)} Min. Fußweg enthalten` : ""}{minutes >= 0 && minutes < 7 ? " · Kurzer Anschluss, bitte prüfen" : ""}</small>
+      <small>{next.name}{walkMinutes ? ` · ${walkMinutes} Min. Fußweg enthalten` : ""}{level === "tight" ? " · Kurzer Anschluss, bitte prüfen" : ""}</small>
     </span>
   </div>;
 }
-

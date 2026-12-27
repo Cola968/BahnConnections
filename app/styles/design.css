@@ -1,0 +1,155 @@
+/* BahnConnections visual language: flat, opaque, typographic.
+   `html:root:root body` outranks the versioned layers beneath without scattering !important. */
+
+html:root:root body .app-shell { background:var(--soft); }
+html:root:root body :is(.topbar,.brand,.floating-panel,.mobile-sheet-panel,.mobile-navigation,.map-menu-popover.detached,.map-legend,.compact-toolbar,.topbar>.station-search,.location-trigger,.round-button,.mobile-map-view-button,.walking-card) {
+  -webkit-backdrop-filter:none; backdrop-filter:none; background-image:none;
+}
+html:root:root body :is(h1,h2,h3) { letter-spacing:-.01em; }
+
+/* Times and line numbers read like a departure board. */
+html:root:root body :is(.realtime-time,.realtime-time *,.journey-time-range,.board-time,.board-time *,.board-platform,.service-logo,.planner-date-trigger,.stat-row strong) {
+  font-family:var(--font-figures); font-variant-numeric:tabular-nums; letter-spacing:0;
+}
+
+/* Buttons and fields: one radius, one border, no shadow. */
+html:root:root body :is(.plan-button,.planner-day-actions button,.planner-now,.planner-time-mode,.planner-date-trigger,.route-search-pair,.board-state button,.filter-drawer select,.planner-types button,.topbar>.station-search,.round-button,.mobile-map-view-button,.live-map-toolbar,.compact-toolbar,.map-legend) {
+  border-radius:var(--radius-control); box-shadow:none;
+}
+html:root:root body .plan-button { min-height:50px; border:0; background:var(--action-fill); color:#fff; font-size:1.0625rem; font-weight:600; }
+html:root:root body .plan-button:hover:not(:disabled) { filter:brightness(1.1); }
+
+/* Brand: a short line with two stops, drawn in CSS. */
+html:root:root body .brand { gap:10px; padding:0; border:0; background:transparent; box-shadow:none; }
+html:root:root body .brand-mark { position:relative; display:block; width:32px; height:32px; overflow:hidden; border-radius:var(--radius-control); background:var(--action-fill); color:transparent; font-size:0; box-shadow:none; }
+html:root:root body .brand-mark::before { content:""; position:absolute; left:8px; right:8px; top:15px; height:2px; background:#fff; }
+html:root:root body .brand-mark::after { content:""; position:absolute; top:11px; left:5px; width:4px; height:4px; border:3px solid #fff; border-radius:50%; background:var(--action-fill); box-shadow:12px 0 0 -3px var(--action-fill),12px 0 0 0 #fff; }
+html:root:root body .brand-name { font-size:1.125rem; font-weight:700; letter-spacing:0; color:var(--ink); }
+
+/* Header */
+html:root:root body .topbar { border-bottom:1px solid var(--line-subtle); background:var(--paper); box-shadow:none; }
+html:root:root body .topbar>.station-search { border:1px solid transparent; background:var(--soft); }
+html:root:root body .topbar>.station-search:focus-within { border-color:var(--accent); background:var(--paper); }
+html:root:root body :is(.round-button,.mobile-map-view-button) { border:1px solid var(--line-subtle); background:var(--paper); }
+
+/* Planner: the two stations form one route. */
+html:root:root body .route-search-pair { position:relative; border:1px solid var(--line); background:var(--paper); }
+html:root:root body .route-search-pair>div { position:relative; padding-left:38px; }
+html:root:root body .route-search-pair>div::before { content:""; position:absolute; z-index:2; left:14px; bottom:17px; width:6px; height:6px; border:2px solid var(--ink); border-radius:50%; background:var(--paper); }
+html:root:root body .route-search-pair>div:last-child::before { background:var(--ink); }
+html:root:root body .route-search-pair>div:first-child::after { content:""; position:absolute; left:18px; bottom:-28px; width:2px; height:43px; background:var(--line); }
+html:root:root body .route-search-pair>div+div, html:root:root body .route-search-pair>button+div { border-top:1px solid var(--line-subtle); }
+html:root:root body .route-search-pair .route-station-search input { font-size:1.125rem; font-weight:600; }
+html:root:root body .route-search-pair .swap-button { border:1px solid var(--line-subtle); background:var(--paper); }
+
+html:root:root body .planner-time-row { gap:8px; }
+html:root:root body .planner-time-mode { gap:2px; padding:3px; border:0; background:var(--soft); }
+html:root:root body .planner-time-mode button { border:0; border-radius:6px; background:transparent; color:var(--muted); font-weight:600; box-shadow:none; }
+html:root:root body .planner-time-mode button.active { background:var(--paper); color:var(--ink); box-shadow:0 1px 2px #1118271f; }
+html:root:root body .planner-now { border:0; background:transparent; color:var(--action); font-weight:600; }
+html:root:root body .planner-date-trigger { border:1px solid var(--line); background:var(--paper); font-size:1.125rem; font-weight:600; }
+html:root:root body .planner-day-actions { display:flex; justify-content:space-between; gap:8px; margin-block:4px; }
+html:root:root body .planner-day-actions button { flex:0 0 auto; min-height:36px; padding:0; border:0; background:transparent; color:var(--action); font-weight:500; }
+html:root:root body .planner-share-action button { padding:0; border:0; background:transparent; color:var(--muted); font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+html:root:root body .planner-share-action button:empty { display:none; }
+html:root:root body .planner-footer { border-top:1px solid var(--line-subtle); background:var(--paper); }
+
+/* Panel headers and tabs */
+html:root:root body :is(.panel-tools,.planner-panel-header) { background:var(--paper); }
+html:root:root body .planner-panel-header h1 { font-size:1.375rem; font-weight:700; }
+html:root:root body .journey-desktop-identity>b { font-family:var(--font-figures); font-size:2rem; }
+html:root:root body .journey-mobile-overview .journey-time-range { font-size:1.125rem; }
+
+/* Station dots belong to the map, not on top of it. */
+html:root:root body .live-cluster { background:var(--action-fill); box-shadow:var(--shadow-floating); }
+
+/* Recent searches and saved routes */
+html:root:root body .planner-recent { margin-top:16px; border-top:1px solid var(--line-subtle); padding-top:12px; }
+html:root:root body .planner-recent h2 { margin:0 0 4px; font-size:.875rem; font-weight:600; color:var(--muted); }
+html:root:root body .planner-recent button { display:block; width:100%; min-height:44px; padding:6px 0; border:0; border-bottom:1px solid var(--line-subtle); background:transparent; color:var(--ink); text-align:left; font-weight:600; }
+
+/* Disruption and watch controls in the journey inspector */
+html:root:root body .journey-disruption-box { margin:12px 0; padding:12px; border-left:4px solid var(--danger); background:var(--elevated-soft); }
+html:root:root body .journey-disruption-box p { margin:0 0 8px; font-weight:600; }
+html:root:root body .journey-disruption-box button, html:root:root body .journey-watch button { min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--paper); color:var(--action); font-weight:600; }
+html:root:root body .journey-watch { padding:8px 0; }
+html:root:root body .journey-watch :is(small,ul) { display:block; margin:6px 0 0; color:var(--muted); }
+html:root:root body .journey-watch ul { padding-left:18px; color:var(--warning); font-weight:600; }
+html:root:root body .journey-stored-note { margin:12px 0; padding:10px 12px; border-left:4px solid var(--warning); background:var(--elevated-soft); }
+
+/* Desktop: docked columns instead of floating cards. */
+@media (min-width:1024px) {
+  html:root:root body .desktop-workspace { --workspace-left:380px; --workspace-right:420px; --app-header:60px; }
+  html:root:root body .desktop-workspace .map-stage { padding:var(--app-header) 0 0; }
+  html:root:root body .desktop-workspace.has-primary-panel .map-stage { padding-right:var(--workspace-right); }
+  html:root:root body .desktop-workspace.desktop-search-mode .map-stage { padding-left:var(--workspace-left); padding-right:0; }
+  html:root:root body .desktop-workspace.desktop-journey-mode .map-stage { padding-left:0; padding-right:var(--workspace-right); }
+  html:root:root body .desktop-workspace .map-canvas { border:0; border-radius:0; box-shadow:none; }
+  html:root:root body .desktop-workspace .floating-panel { top:var(--app-header); bottom:0; right:0; border-radius:0; border:0; border-left:1px solid var(--line-subtle); box-shadow:none; }
+  html:root:root body .desktop-workspace .explore-card.floating-panel { left:0; right:auto; width:var(--workspace-left); border-left:0; border-right:1px solid var(--line-subtle); }
+  html:root:root body .desktop-navigation { gap:4px; padding:0; }
+  html:root:root body .desktop-navigation>button, html:root:root body .navigation-more>summary { height:var(--app-header); border-radius:0; background:transparent; box-shadow:none; font-size:.9375rem; }
+  html:root:root body .desktop-navigation>button.active { color:var(--ink); background:transparent; box-shadow:inset 0 -3px 0 var(--action); }
+  html:root:root body .desktop-navigation svg { display:none; }
+  html:root:root body .navigation-more>summary svg:last-child { display:inline; }
+  html:root:root body .desktop-workspace .compact-toolbar, html:root:root body .desktop-workspace .location-tools { top:calc(var(--app-header) + 12px); left:12px; }
+  html:root:root body .desktop-workspace .location-tools { top:calc(var(--app-header) + 66px); }
+  html:root:root body .desktop-workspace.desktop-search-mode .compact-toolbar, html:root:root body .desktop-workspace.desktop-search-mode .location-tools { left:calc(var(--workspace-left) + 12px); }
+  html:root:root body .desktop-workspace .map-legend { bottom:24px; right:12px; }
+  html:root:root body .desktop-workspace.has-primary-panel:not(.desktop-search-mode) .map-legend { right:calc(var(--workspace-right) + 12px); }
+}
+
+/* Phone and tablet: solid tab bar, solid sheet. */
+@media (max-width:1023px) {
+  html:root:root body .app-shell .mobile-navigation { left:0; right:0; bottom:0; width:100%; max-width:none; margin:0; border:0; border-top:1px solid var(--line-subtle); border-radius:0; background:var(--paper); box-shadow:none; padding-bottom:env(safe-area-inset-bottom,0px); }
+  html:root:root body .app-shell .mobile-navigation::before, html:root:root body .app-shell .mobile-navigation::after { display:none; }
+  html:root:root body .app-shell .mobile-navigation>button { background:transparent; box-shadow:none; color:var(--muted); font-weight:500; }
+  html:root:root body .app-shell .mobile-navigation>button.active { color:var(--action); font-weight:700; }
+  html:root:root body .topbar { border:0; background:transparent; }
+  html:root:root body .app-shell .mobile-sheet-panel { border:0; border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; background:var(--paper); box-shadow:var(--shadow-sheet); }
+  html:root:root body .app-shell .mobile-sheet-panel>:is(.panel-tools,.planner-panel-header) { background:var(--paper); }
+  html:root:root body .brand { display:grid; place-items:center; }
+}
+@media (min-width:700px) and (max-width:1023px) {
+  html:root:root body .app-shell .mobile-navigation { left:0; width:100%; }
+}
+
+/* Sheet and column geometry */
+@media (min-width:1024px) {
+  html:root:root body .app-shell .floating-panel { height:auto; max-height:none; bottom:0; }
+  html:root:root body .desktop-workspace .desktop-navigation { border:0; background:transparent; box-shadow:none; }
+}
+@media (max-width:699px) {
+  html:root:root body .app-shell .mobile-sheet-panel { left:0; right:0; width:100%; max-width:none; margin:0; }
+}
+@media (max-width:1023px) {
+  html:root:root body .app-shell .topbar { border:0; background:transparent; box-shadow:none; }
+}
+html:root:root body .app-shell .brand { border:0; background:transparent; box-shadow:none; }
+
+/* Departure rows: line, destination, time. Fixed columns so every row aligns. */
+html:root:root body .app-shell .board-row-summary { display:grid; grid-template-columns:4px 64px minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:12px; row-gap:0; align-items:center; min-height:64px; padding:10px 16px 10px 0; }
+html:root:root body .app-shell .board-row-summary .row-status { grid-area:1/1/3/2; align-self:stretch; height:auto; width:4px; margin:0; }
+html:root:root body .app-shell .board-row-summary .board-service { grid-area:1/2/3/3; flex-direction:column!important; align-items:flex-start!important; justify-content:center; gap:2px!important; }
+html:root:root body .app-shell .board-row-summary .board-service>b { font:500 .8125rem var(--font-figures); color:var(--muted); }
+html:root:root body .app-shell .board-row-summary .board-destination { grid-area:1/3/3/4; align-self:center; text-align:left; }
+html:root:root body .app-shell .board-row-summary .board-destination b { font-size:1rem; font-weight:600; }
+html:root:root body .app-shell .board-row-summary .board-time { grid-area:1/4/2/5; justify-self:end; text-align:right; }
+html:root:root body .app-shell .board-row-summary .board-platform { grid-area:2/4/3/5; justify-self:end; font-size:.8125rem; color:var(--muted); }
+html:root:root body .service-logo { border-radius:4px; }
+
+/* Chrome that older layers pin with !important. */
+html:root:root body .app-shell .brand { background:transparent!important; border:0!important; box-shadow:none!important; }
+@media (max-width:1023px) {
+  html:root:root body .app-shell .topbar { background:transparent!important; border:0!important; box-shadow:none!important; }
+  html:root:root body .app-shell .topbar>.station-search { background:var(--paper)!important; border:1px solid var(--line-subtle)!important; box-shadow:var(--shadow-floating)!important; }
+}
+
+/* Journey summary: departure and arrival side by side, delays underneath. */
+html:root:root body .journey-mobile-overview .journey-time-range { display:flex; align-items:flex-start; gap:16px; font-size:1.25rem; }
+html:root:root body .journey-mobile-overview .journey-time-range>span:not(.journey-time-range__arrow) { display:flex; flex-wrap:wrap; max-width:42%; column-gap:6px; }
+html:root:root body .journey-mobile-overview .journey-time-range__arrow { color:var(--muted); font-size:1.25rem; }
+html:root:root body .journey-mobile-overview { align-items:start; }
+@media (max-width:1023px) {
+  html:root:root body .app-shell .mobile-navigation { left:0!important; right:0!important; bottom:0; width:100%!important; max-width:none!important; transform:none!important; border-radius:0; }
+}

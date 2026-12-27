@@ -1,4 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow/latin-700.css";
+import "@fontsource/barlow-semi-condensed/latin-500.css";
+import "@fontsource/barlow-semi-condensed/latin-600.css";
+import "@fontsource/barlow-semi-condensed/latin-700.css";
 import "./globals.css";
 import "./styles/tokens.css";
 import "./styles/controls.css";
@@ -25,6 +32,8 @@ import "./styles/v56-feature-polish.css";
 import "./styles/v56-travel-tools.css";
 import "./styles/v56-1-interactions.css";
 import "./styles/v57-station-radar.css";
+// Loaded last: the current visual language. Older files above provide layout mechanics.
+import "./styles/design.css";
 import { PwaRegister } from "./pwa-register";
 
 export const metadata: Metadata = {
@@ -53,7 +62,7 @@ export const viewport: Viewport = {
   width:"device-width",
   initialScale:1,
   viewportFit:"cover",
-  themeColor:"#e7eff0",
+  themeColor:"#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

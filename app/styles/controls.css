@@ -160,12 +160,12 @@ html[data-theme="dark"] .station-search:focus-within {
 .planner-types button { border-radius:8px; min-height:44px; }
 .planner-check { padding:8px 0; background:transparent; }
 @media (max-width:1023px) and (min-height:521px) {
-  .brand { justify-self:start; min-height:44px; padding:4px 12px 4px 4px; border:1px solid var(--glass-stroke); border-radius:16px; background:var(--glass-clear); box-shadow:var(--glass-shadow-soft); text-shadow:none; -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); }
+  .brand { justify-self:start; min-height:44px; padding:4px 12px 4px 4px; border:1px solid var(--glass-stroke); border-radius:16px; background:var(--glass-clear); box-shadow:var(--glass-shadow-soft); text-shadow:none; }
   .brand-mark { width:32px; height:32px; }
   .header-actions { width:44px; height:44px; min-width:44px; max-width:44px; justify-self:end; }
-  .mobile-map-view-button { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; border:1px solid var(--glass-stroke); border-radius:16px; color:var(--ink); background:var(--glass-clear); box-shadow:var(--glass-shadow-soft); -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); }
+  .mobile-map-view-button { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; border:1px solid var(--glass-stroke); border-radius:16px; color:var(--ink); background:var(--glass-clear); box-shadow:var(--glass-shadow-soft); }
   .mobile-map-view-button svg { width:22px; height:22px; }
-  .topbar>.station-search { height:52px; border-radius:16px; padding:0 4px 0 12px; background:var(--glass-regular); border:1px solid var(--glass-stroke); box-shadow:var(--glass-shadow-soft); -webkit-backdrop-filter:var(--glass-filter-strong); backdrop-filter:var(--glass-filter-strong); }
+  .topbar>.station-search { height:52px; border-radius:16px; padding:0 4px 0 12px; background:var(--glass-regular); border:1px solid var(--glass-stroke); box-shadow:var(--glass-shadow-soft); }
   .topbar>.station-search>button[type="submit"] { border-radius:12px; padding:0 16px; }
   .topbar>.station-search .search-clear { width:44px; }
 }

@@ -251,13 +251,6 @@ export function journeyPoints(journey: LiveJourney) {
   return journey.legs.flatMap((leg, index) => index ? leg.points.slice(1) : leg.points);
 }
 
-export function transferWaitMinutes(journey: LiveJourney, transitIndex: number) {
-  const leg = journey.transitLegs[transitIndex];
-  const next = journey.transitLegs[transitIndex + 1];
-  if (!leg || !next) return null;
-  return Math.max(0, Math.round((new Date(next.startTime).getTime() - new Date(leg.endTime).getTime()) / 60_000));
-}
-
 type DbLocation = { id?: string; name?: string; type?: string; location?: { latitude?: number; longitude?: number } };
 type DbLine = { name?: string; product?: string; operator?: { name?: string } };
 type DbStopover = {
@@ -403,7 +396,7 @@ function parseDbJourney(item: DbJourney, index: number): LiveJourney | null {
     id:`db-${first.startTime}-${last.endTime}-${index}`, durationSeconds:Math.max(0, (new Date(last.endTime).getTime() - new Date(first.startTime).getTime()) / 1000),
     transfers:Math.max(0, transitLegs.length - 1), startTime:first.startTime, endTime:last.endTime, scheduledStartTime:first.scheduledStartTime, scheduledEndTime:last.scheduledEndTime,
     realtime:transitLegs.some((leg) => leg.realtime), cancelled:transitLegs.some((leg) => leg.cancelled), legs, transitLegs,
-    source:"db-transport", sourceLabel:"DB-Navigator-nahe Gegenprüfung", updatedAt:new Date().toISOString(), realtimeStatus:transitLegs.some((leg) => leg.realtime) ? "live" : "schedule", warnings:[],
+    source:"db-transport", sourceLabel:"v6.db.transport.rest", updatedAt:new Date().toISOString(), realtimeStatus:transitLegs.some((leg) => leg.realtime) ? "live" : "schedule", warnings:[],
   };
 }
 

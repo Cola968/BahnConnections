@@ -41,8 +41,6 @@ body {
 :is(.board-search,.station-line-search,.filter-grid select,.filter-grid input[type="datetime-local"]) {
   background:var(--elevated-soft);
   border-color:var(--line-subtle);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
   box-shadow:none;
 }
 
@@ -64,8 +62,6 @@ body {
   .desktop-workspace .topbar {
     border-bottom:1px solid color-mix(in srgb,var(--glass-stroke) 52%,transparent);
     background:color-mix(in srgb,var(--glass-regular) 90%,transparent);
-    -webkit-backdrop-filter:blur(24px) saturate(132%);
-    backdrop-filter:blur(24px) saturate(132%);
     box-shadow:0 10px 30px color-mix(in srgb,var(--glass-depth) 38%,transparent);
   }
 
@@ -74,8 +70,6 @@ body {
     border:0;
     border-radius:0;
     background:transparent;
-    -webkit-backdrop-filter:none;
-    backdrop-filter:none;
     box-shadow:none;
   }
 
@@ -85,8 +79,6 @@ body {
     border:1px solid color-mix(in srgb,var(--glass-stroke) 52%,transparent);
     border-radius:18px;
     background:color-mix(in srgb,var(--glass-clear) 82%,transparent);
-    -webkit-backdrop-filter:blur(18px) saturate(126%);
-    backdrop-filter:blur(18px) saturate(126%);
     box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 58%,transparent);
   }
 
@@ -107,8 +99,6 @@ body {
     border-color:color-mix(in srgb,var(--glass-stroke) 58%,transparent);
     border-radius:16px;
     background:color-mix(in srgb,var(--glass-clear) 84%,transparent);
-    -webkit-backdrop-filter:blur(18px) saturate(128%);
-    backdrop-filter:blur(18px) saturate(128%);
     box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 60%,transparent);
   }
 
@@ -116,16 +106,12 @@ body {
     border-color:color-mix(in srgb,var(--glass-stroke) 44%,transparent);
     border-radius:var(--radius-panel);
     background:color-mix(in srgb,var(--elevated) 88%,transparent);
-    -webkit-backdrop-filter:blur(22px) saturate(118%);
-    backdrop-filter:blur(22px) saturate(118%);
     box-shadow:0 22px 56px color-mix(in srgb,var(--glass-depth) 50%,transparent);
   }
 
   .desktop-workspace .floating-panel>.panel-tools {
     border-bottom:1px solid var(--designer-hairline);
     background:color-mix(in srgb,var(--elevated) 92%,transparent);
-    -webkit-backdrop-filter:blur(16px) saturate(116%);
-    backdrop-filter:blur(16px) saturate(116%);
     box-shadow:none;
   }
 
@@ -146,8 +132,6 @@ body {
     border-color:color-mix(in srgb,var(--glass-stroke) 54%,transparent);
     border-radius:16px;
     background:color-mix(in srgb,var(--glass-clear) 86%,transparent);
-    -webkit-backdrop-filter:blur(22px) saturate(132%);
-    backdrop-filter:blur(22px) saturate(132%);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 60%,transparent),
       0 8px 24px color-mix(in srgb,var(--glass-depth) 36%,transparent);
@@ -157,8 +141,6 @@ body {
     border-color:color-mix(in srgb,var(--glass-stroke) 54%,transparent);
     border-radius:16px;
     background:color-mix(in srgb,var(--glass-clear) 86%,transparent)!important;
-    -webkit-backdrop-filter:blur(22px) saturate(132%)!important;
-    backdrop-filter:blur(22px) saturate(132%)!important;
     box-shadow:
       inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 60%,transparent),
       0 8px 24px color-mix(in srgb,var(--glass-depth) 36%,transparent)!important;
@@ -168,8 +150,6 @@ body {
     border-color:color-mix(in srgb,var(--glass-stroke) 64%,transparent);
     border-radius:20px;
     background:var(--designer-glass-nav);
-    -webkit-backdrop-filter:blur(30px) saturate(138%);
-    backdrop-filter:blur(30px) saturate(138%);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 66%,transparent),
       0 14px 36px color-mix(in srgb,var(--glass-depth) 42%,transparent);
@@ -179,8 +159,6 @@ body {
     border-color:color-mix(in srgb,var(--glass-stroke) 42%,transparent);
     border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;
     background:color-mix(in srgb,var(--elevated) 94%,transparent);
-    -webkit-backdrop-filter:blur(22px) saturate(116%);
-    backdrop-filter:blur(22px) saturate(116%);
     box-shadow:0 -20px 58px color-mix(in srgb,var(--glass-depth) 50%,transparent);
   }
 
@@ -192,8 +170,6 @@ body {
     border:1px solid color-mix(in srgb,var(--glass-stroke) 60%,transparent);
     border-radius:var(--radius-sheet);
     background:color-mix(in srgb,var(--glass-regular) 90%,transparent);
-    -webkit-backdrop-filter:blur(30px) saturate(132%);
-    backdrop-filter:blur(30px) saturate(132%);
   }
 
   .app-shell[data-mobile-sheet="expanded"] .mobile-sheet-panel {
@@ -207,8 +183,6 @@ body {
     min-height:76px;
     border-bottom:1px solid transparent;
     background:color-mix(in srgb,var(--glass-elevated) 86%,transparent);
-    -webkit-backdrop-filter:blur(26px) saturate(126%);
-    backdrop-filter:blur(26px) saturate(126%);
     box-shadow:none;
   }
 
@@ -221,8 +195,6 @@ body {
   .app-shell[data-mobile-sheet="half"] .mobile-sheet-panel>.panel-tools,
   .app-shell[data-mobile-sheet="collapsed"] .mobile-sheet-panel>.panel-tools {
     background:transparent;
-    -webkit-backdrop-filter:none;
-    backdrop-filter:none;
     box-shadow:none;
   }
 
@@ -274,8 +246,6 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   .mobile-sheet-panel,
   .mobile-sheet-panel>.panel-tools {
     background:var(--paper)!important;
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
   }
 }
 
@@ -400,10 +370,6 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
 
   .app-shell[data-mobile-sheet="half"] .mobile-sheet-panel,
   .app-shell[data-mobile-sheet="collapsed"] .mobile-sheet-panel {
-    bottom:calc(var(--bottom-navigation) + var(--keyboard-inset,0px) + 10px)!important;
-    left:10px!important;
-    right:10px!important;
-    width:auto!important;
     border-radius:30px!important;
   }
 
@@ -547,8 +513,6 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
     border:1px solid color-mix(in srgb,var(--glass-stroke) 66%,transparent);
     border-radius:21px;
     background:var(--designer-glass-nav);
-    -webkit-backdrop-filter:blur(30px) saturate(138%);
-    backdrop-filter:blur(30px) saturate(138%);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 68%,transparent),
       0 14px 38px color-mix(in srgb,var(--glass-depth) 46%,transparent);
@@ -659,16 +623,10 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   .app-shell[data-mobile-sheet="expanded"] .mobile-sheet-panel,
   .app-shell[data-mobile-sheet="half"] .mobile-sheet-panel,
   .app-shell[data-mobile-sheet="collapsed"] .mobile-sheet-panel {
-    right:auto!important;
     left:50%!important;
-    width:min(580px,calc(100% - 24px))!important;
     transform:translateX(-50%);
     border:1px solid color-mix(in srgb,var(--glass-stroke) 54%,transparent)!important;
     border-radius:30px!important;
-  }
-
-  .app-shell[data-mobile-sheet="expanded"] .mobile-sheet-panel {
-    bottom:calc(var(--bottom-navigation) + var(--keyboard-inset,0px) + 10px)!important;
   }
 }
 
@@ -691,10 +649,8 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   .app-shell[data-mobile-sheet="collapsed"] .mobile-sheet-panel,
   .app-shell[data-mobile-sheet="expanded"] .mobile-sheet-panel {
     right:8px!important;
-    left:auto!important;
     width:min(46vw,420px)!important;
     max-width:420px;
-    border-radius:24px 24px 0 0!important;
   }
 
   .journey-mobile-route .journey-time-range { font-size:1.55rem; }
@@ -782,10 +738,7 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   overflow:hidden auto;
   border-color:color-mix(in srgb,var(--glass-stroke) 72%,transparent);
   background:
-    linear-gradient(145deg,color-mix(in srgb,var(--glass-highlight-soft) 66%,transparent),transparent 38%),
-    color-mix(in srgb,var(--glass-sheet-expanded) 94%,transparent);
-  -webkit-backdrop-filter:blur(34px) saturate(145%);
-  backdrop-filter:blur(34px) saturate(145%);
+    var(--paper);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 72%,transparent),
     0 30px 90px color-mix(in srgb,var(--glass-depth) 54%,transparent);
@@ -815,8 +768,6 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   border:1px solid color-mix(in srgb,var(--glass-stroke) 70%,transparent);
   border-radius:15px;
   background:color-mix(in srgb,var(--glass-clear) 72%,transparent);
-  -webkit-backdrop-filter:blur(18px) saturate(145%);
-  backdrop-filter:blur(18px) saturate(145%);
   box-shadow:inset 0 1px 0 var(--glass-highlight-soft);
 }
 
@@ -830,8 +781,6 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   padding:4px;
   border-color:color-mix(in srgb,var(--glass-stroke) 72%,transparent);
   background:color-mix(in srgb,var(--glass-clear) 62%,transparent);
-  -webkit-backdrop-filter:blur(20px) saturate(150%);
-  backdrop-filter:blur(20px) saturate(150%);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 62%,transparent);
 }
 
@@ -865,10 +814,7 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   transform:translateX(var(--settings-tab-offset,0%));
   transition:transform 380ms cubic-bezier(.2,.9,.22,1.04);
   background:
-    linear-gradient(145deg,color-mix(in srgb,var(--glass-highlight) 86%,transparent),transparent 46%),
-    color-mix(in srgb,var(--glass-elevated) 78%,transparent);
-  -webkit-backdrop-filter:blur(22px) saturate(160%);
-  backdrop-filter:blur(22px) saturate(160%);
+    var(--paper);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 86%,transparent),
     0 5px 14px color-mix(in srgb,var(--glass-depth) 22%,transparent);
@@ -887,8 +833,7 @@ html[data-theme="dark"] :is(.board-search,.station-line-search,.filter-grid sele
   height:58px;
   border-radius:20px;
   background:
-    linear-gradient(145deg,color-mix(in srgb,var(--glass-highlight) 78%,transparent),transparent 52%),
-    color-mix(in srgb,var(--accent) 12%,var(--glass-clear));
+    var(--paper);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 70%,transparent),
     0 8px 20px color-mix(in srgb,var(--glass-depth) 18%,transparent);
@@ -1205,8 +1150,6 @@ html[data-motion="reduced"] .settings-dialog-v48 .settings-content {
   .settings-dialog-v48,
   .settings-tab-indicator {
     background:var(--paper)!important;
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
   }
 }
 

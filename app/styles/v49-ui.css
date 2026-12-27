@@ -90,10 +90,7 @@ button:active:not(:disabled) {
   .mobile-search-dock .station-search {
     border-color:color-mix(in srgb,var(--glass-stroke) 70%,transparent)!important;
     background:
-      linear-gradient(150deg,color-mix(in srgb,var(--glass-highlight) 72%,transparent),transparent 40%),
-      var(--v49-glass)!important;
-    -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
-    backdrop-filter:blur(12px) saturate(125%)!important;
+      var(--paper)!important;
     box-shadow:
       inset 0 1px 0 color-mix(in srgb,var(--glass-highlight) 78%,transparent),
       0 12px 34px color-mix(in srgb,var(--glass-depth) 25%,transparent)!important;
@@ -104,18 +101,13 @@ button:active:not(:disabled) {
     border-bottom:0!important;
     border-radius:var(--v49-panel-radius) var(--v49-panel-radius) 0 0!important;
     background:var(--v49-content)!important;
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
     box-shadow:0 -24px 64px color-mix(in srgb,var(--glass-depth) 42%,transparent)!important;
   }
 
   .app-shell[data-mobile-sheet="half"] .mobile-sheet-panel,
   .app-shell[data-mobile-sheet="collapsed"] .mobile-sheet-panel {
     background:
-      linear-gradient(145deg,color-mix(in srgb,var(--glass-highlight-soft) 56%,transparent),transparent 42%),
-      color-mix(in srgb,var(--glass-regular) 91%,transparent)!important;
-    -webkit-backdrop-filter:blur(10px) saturate(116%)!important;
-    backdrop-filter:blur(10px) saturate(116%)!important;
+      var(--paper)!important;
   }
 
   .mobile-sheet-panel>.panel-tools {
@@ -287,8 +279,6 @@ button:active:not(:disabled) {
 
   .settings-dialog-v48::backdrop {
     background:rgb(8 18 28 / .32)!important;
-    -webkit-backdrop-filter:blur(8px)!important;
-    backdrop-filter:blur(8px)!important;
   }
 
   .settings-dialog-v48 .settings-heading {
@@ -372,20 +362,10 @@ html[data-motion="reduced"] .search-suggestions {
   .station-section-tabs,
   .settings-dialog-v48 {
     background:var(--paper)!important;
-    -webkit-backdrop-filter:none!important;
-    backdrop-filter:none!important;
   }
 }
 
 /* Nested content is opaque enough to read without resampling the moving map. */
-.mobile-sheet-panel::before,.mobile-sheet-panel::after,.mobile-sheet-panel>.panel-tools,.station-section-tabs,.mobile-search-dock .station-search::before,.mobile-search-dock .station-search::after {
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-.map-moving .brand,.map-moving .mobile-map-view-button,.map-moving .mobile-search-dock .station-search,.map-moving .mobile-sheet-panel {
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
 .mobile-sheet-panel[data-sheet-dragging="true"] { transition:none!important; }
 .station-line-row>span { min-width:0; }
 .station-line-row small { overflow:hidden; text-overflow:ellipsis; }
@@ -395,11 +375,6 @@ html[data-motion="reduced"] .search-suggestions {
 }
 
 /* Keep date/time readable: a sticky primary action must not cover preceding fields. */
-@media (max-width:1023px) {
-  .brand::before,.brand::after,.mobile-map-view-button::before,.mobile-map-view-button::after {
-    -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
-  }
-}
 
 @media (max-width:1023px) and (min-height:521px) {
   .mobile-sheet-panel>.panel-body { background:var(--v49-content)!important; }

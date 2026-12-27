@@ -7,14 +7,14 @@
 .planner-text-size { position:relative; }
 .planner-text-size>summary { list-style:none; }
 .planner-text-size>summary::-webkit-details-marker { display:none; }
-.planner-text-size>div { position:absolute; right:0; top:48px; z-index:20; display:flex; padding:4px; border:1px solid var(--glass-stroke); border-radius:var(--radius-control); background:var(--glass-elevated); backdrop-filter:var(--glass-filter); }
+.planner-text-size>div { position:absolute; right:0; top:48px; z-index:20; display:flex; padding:4px; border:1px solid var(--glass-stroke); border-radius:var(--radius-control); background:var(--glass-elevated); }
 .planner-expand { display:none; }
 .app-shell .planner-panel>.panel-body { padding:12px 16px 16px; }
 .route-search-pair { position:relative; display:grid; gap:0; padding-right:48px; border:1px solid var(--line-subtle); border-radius:var(--radius-control); background:color-mix(in srgb,var(--paper) 45%,transparent); }
 .route-search-pair>div { display:flex; align-items:center; min-width:0; min-height:56px; padding-left:12px; }
 .route-search-pair>div:last-child { border-top:1px solid var(--line-subtle); }
 .route-search-pair>div>span { flex:0 0 30px; font-size:calc(.75rem * var(--panel-scale,1)); color:var(--muted); }
-.planner-panel .route-station-search { flex:1; min-width:0; min-height:54px; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; backdrop-filter:none; }
+.planner-panel .route-station-search { flex:1; min-width:0; min-height:54px; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
 .planner-panel .route-station-search>svg,.planner-panel .route-station-search>button[type="submit"] { display:none; }
 .planner-panel .route-station-search input { width:100%; min-width:0; min-height:44px; padding:8px 4px; font-size:max(1rem,calc(1rem * var(--panel-scale,1))); line-height:1.25; text-overflow:ellipsis; }
 .planner-panel .route-station-search:focus-within { outline:2px solid var(--action); outline-offset:-2px; border-radius:6px; }
@@ -130,8 +130,7 @@ html[data-font="large"] .planner-panel :is(input,button,summary) { font-size:1em
   position:static; flex:1 1 auto; min-height:0; max-height:none;
   display:block; overflow-y:auto; overscroll-behavior:contain;
   margin:0 12px; padding-bottom:12px; border:0; border-radius:0;
-  background:var(--paper); box-shadow:none;
-  -webkit-backdrop-filter:none; backdrop-filter:none; animation:none;
+  background:var(--paper); box-shadow:none; animation:none;
 }
 .planner-station-picker .search-suggestions>button { min-height:56px; }
 @media (max-height:520px) {

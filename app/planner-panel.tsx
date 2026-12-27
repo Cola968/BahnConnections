@@ -13,6 +13,7 @@ export type PlannerPanelProps = {
   returnLabel?:string; onReturn:()=>void; nearbyLabel?:string; onNearby:()=>void;
   routes:SavedRoute[]; onSave:()=>void; onOpenRoute:(route:SavedRoute,reverse:boolean)=>void;
   onRemoveRoute:(id:string)=>void; saveMessage:string; message:string; state:string;
+  recent:SavedRoute[]; onRecent:(route:SavedRoute)=>void; storedLabel?:string; onStored:()=>void;
 };
 export function PlannerPanel(props:PlannerPanelProps) {
   const search=props.search;
@@ -23,6 +24,11 @@ export function PlannerPanel(props:PlannerPanelProps) {
       {props.returnLabel&&<button type="button" className="planner-return" onClick={props.onReturn}>← Zur ausgewählten Verbindung <span>{props.returnLabel}</span></button>}
       <JourneySearch {...search} actionPlacement="footer"/>
       {props.message&&<div className={`planner-message ${props.state}`} role="status"><p>{props.message}</p>{props.state==="error"&&<button type="button" className="settings-link" onClick={search.onSearch}>Erneut versuchen</button>}</div>}
+      {(props.storedLabel||props.recent.length>0)&&<section className="planner-recent" aria-label="Zuletzt gesucht">
+        <h2>Zuletzt gesucht</h2>
+        {props.storedLabel&&<button type="button" onClick={props.onStored}>Gespeichertes Ergebnis ansehen ({props.storedLabel})</button>}
+        {props.recent.map(route=><button type="button" key={route.id} onClick={()=>props.onRecent(route)}>{route.from.name} → {route.to.name}</button>)}
+      </section>}
       <details className="planner-saved-routes" open={props.routes.length ? true : undefined}>
         <summary>Pendelstrecken <span>{props.routes.length ? `${props.routes.length} gespeichert` : "Strecke speichern"}</span></summary>
         <button type="button" className="settings-link" onClick={props.onSave} disabled={!search.canSearch}>+ Diese Pendelstrecke speichern</button>

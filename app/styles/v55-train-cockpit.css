@@ -56,7 +56,6 @@
 @media(prefers-reduced-motion:reduce) {.train-cockpit,.train-cockpit-track svg,.train-cockpit-speed>strong {animation:none!important;transition:none!important}}
 html[data-motion="reduced"] .train-cockpit,html[data-motion="reduced"] .train-cockpit-track svg,html[data-motion="reduced"] .train-cockpit-speed>strong {animation:none!important;transition:none!important}
 @media(forced-colors:active) {.train-cockpit {border:1px solid CanvasText;color:Canvas;background:CanvasText}.train-cockpit-provenance b,.train-cockpit-track {color:Canvas}}
-@media(prefers-reduced-transparency:reduce) {.train-cockpit {backdrop-filter:none}.train-radar-hud {backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 
 /* Clearly compare scheduled and expected arrivals on the first visible screen. */

@@ -7,6 +7,8 @@ import { PlannerPanel } from "./planner-panel";
 import { usePanelHistory } from "./use-panel-history";
 import { parseSavedRoutes, saveRoute, SAVED_ROUTES_KEY, type SavedRoute } from "./saved-routes";
 import { buildPlannerLink, parsePlannerLink } from "./planner-deep-link";
+import { DisruptionBox, JourneyWatch } from "./journey-assist";
+import { addRecentSearch, LAST_RESULT_KEY, parseStoredResult, RECENT_SEARCHES_KEY, serializeResult, type StoredResult } from "./offline-journeys";
 import { SettingsDialog, parseLocalProfile, type LocalProfile } from "./settings-dialog";
 import { APP_VERSION_LABEL } from "./app-version";
 import { DesktopNavigation, MobileNavigation, type DesktopView } from "./desktop-navigation";
@@ -28,13 +30,13 @@ import { LiveTripInspector } from "./live-trip-inspector";
 import { TrainRadarHud } from "./train-radar-hud";
 import { JourneyAlternatives, TransferNotice } from "./journey-alternatives";
 import { LiveBoard, type BoardMapTrip, type BoardSummary } from "./live-board";
-import { fetchLiveJourneys, journeyPoints, transferWaitMinutes, type LiveJourney, type PlannerCategory } from "./live-journey";
+import { fetchLiveJourneys, journeyPoints, type LiveJourney, type PlannerCategory } from "./live-journey";
 import { activeEstimatedPosition, matchesLiveStatus, type LiveTrainCategory, type LiveTrip } from "./live-trains";
 import { SmartSearch } from "./smart-search";
 import { buildStationImportance, NetworkStats } from "./network-stats";
 import { MOBILE_SHEET_HEIGHT_EVENT, PanelTools, usePanelControls, type MobileSheetState } from "./panel-tools";
 import { DesktopPanelResizer } from "./desktop-panel-resizer";
-import { occupancyForecast } from "./occupancy";
+import { transfers as journeyTransfers } from "./transfer-safety";
 import { StationSubNavigation } from "./station-sub-navigation";
 import { StationStats } from "./station-stats";
 import { StationMapRenderer } from "./station-map-renderer";
@@ -133,20 +135,20 @@ function serviceBadgeLabel(category: PlannerCategory | "walk", name: string) {
 }
 
 function liveJourneyQuality(journey: LiveJourney) {
-  if (!journey.transfers) return { score:98, label:"Direkt", tone:"good", explanation:"Kein Fahrzeugwechsel nötig." };
-  const waits = journey.transitLegs.slice(0, -1).map((_, index) => transferWaitMinutes(journey, index) ?? 0);
-  const shortest = Math.min(...waits);
-  const realtimePenalty = journey.realtime ? 0 : 5;
-  const score = Math.max(35, Math.min(96, 84 - Math.max(0, 10 - shortest) * 4 - Math.max(0, shortest - 35) - (journey.transfers - 1) * 8 - realtimePenalty));
-  const tone = shortest < 7 ? "risk" : shortest < 12 ? "medium" : "good";
-  return { score, label:tone === "risk" ? "knapp" : tone === "medium" ? "machbar" : "komfortabel", tone, explanation:`Kürzeste Umsteigezeit ${shortest} Min. · ${journey.realtime ? "aktuelle Echtzeitlage berücksichtigt" : "derzeit ohne Echtzeitbestätigung"}.` };
+  if (!journey.transfers) return { label:"Direkt", tone:"good", explanation:"Kein Fahrzeugwechsel nötig." };
+  const changes = journeyTransfers(journey);
+  const shortest = Math.min(...changes.map(change => change.spareMinutes));
+  const basis = journey.realtime ? "mit aktueller Echtzeit" : "nach Fahrplan, ohne Echtzeit";
+  const tone = shortest < 4 ? "risk" : shortest < 10 ? "medium" : "good";
+  const label = shortest < 0 ? "nicht erreichbar" : tone === "risk" ? "knapp" : tone === "medium" ? "machbar" : "komfortabel";
+  return { label, tone, explanation:`Kleinste Reserve nach Fußweg: ${shortest} Min. · ${basis}.` };
 }
 
 function journeyOptionLabel(option: LiveJourney, fastest?: LiveJourney) {
   if (!fastest || option.id === fastest.id) return "Schnellste";
   if (option.transfers < fastest.transfers) return "Wenig Umstiege";
-  const waits = option.transitLegs.slice(0, -1).map((_, index) => transferWaitMinutes(option, index) ?? 0);
-  if (waits.length && Math.min(...waits) >= 10) return "Robuster Umstieg";
+  const changes = journeyTransfers(option);
+  if (changes.length && changes.every(change => change.level === "good")) return "Robuster Umstieg";
   return "Spätere Abfahrt";
 }
 
@@ -204,6 +206,9 @@ export default function Home() {
   const [curatedAliases, setCuratedAliases] = useState<Record<string, Pick<Station, "mergedCodes" | "mergedCount" | "passengerBand">>>({});
   const [savedRoutes,setSavedRoutes]=useState<SavedRoute[]>([]);
   const [routeSaveMessage,setRouteSaveMessage]=useState("");
+  const [recentSearches,setRecentSearches]=useState<SavedRoute[]>([]);
+  const [lastResult,setLastResult]=useState<StoredResult|null>(null);
+  const [storedAt,setStoredAt]=useState<string|null>(null);
   const [shareMessage,setShareMessage]=useState("");
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [preferencesReady, setPreferencesReady] = useState(false);
@@ -424,7 +429,8 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       try {
         setFavoriteIds(readPreferenceIds(localStorage,"bahnconnections-favorite-stations"));
-        setTheme(readPreference(localStorage,"bahnconnections-theme") === "dark" ? "dark" : "light");
+        const storedTheme = readPreference(localStorage,"bahnconnections-theme");
+        setTheme(storedTheme === "dark" || (!storedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
         setHighContrast(readPreference(localStorage,"bahnconnections-contrast") === "high");
         setFontScale((value=>value==="normal"||value==="large"?value:"compact")(readPreference(localStorage,"bahnconnections-font")));
         setLanguage(readPreference(localStorage,"bahnconnections-language")==="en"?"en":"de");
@@ -436,6 +442,8 @@ export default function Home() {
       } catch { /* Local preferences are optional. */ }
       const params = new URLSearchParams(window.location.search);
       setBoardOnly(params.get("board") === "1");
+      setRecentSearches(parseSavedRoutes(readPreferenceJson(localStorage,RECENT_SEARCHES_KEY)));
+      setLastResult(parseStoredResult(readPreference(localStorage,LAST_RESULT_KEY)));
       setPreferencesReady(true);
     }, 0);
     return () => window.clearTimeout(timer);
@@ -444,7 +452,7 @@ export default function Home() {
   useEffect(() => {
     if (!preferencesReady) return;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#18232d":"#e7eff0");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#141922":"#ffffff");
     document.documentElement.dataset.contrast = highContrast ? "high" : "normal";
     document.documentElement.dataset.font = fontScale;
     document.documentElement.dataset.motion = reducedMotion ? "reduced" : "full";
@@ -978,20 +986,47 @@ export default function Home() {
     setJourneyMessage("");
   }
 
-  async function runPlanner() {
-    const start = stationById.get(startId);
-    const target = stationById.get(targetId);
-    if (!startId || !targetId) {
+  function rememberSearch(start:Station,target:Station,results:LiveJourney[]) {
+    const recent=addRecentSearch(recentSearches,start,target);
+    setRecentSearches(recent);
+    const stored=serializeResult(start,target,results);
+    setLastResult(parseStoredResult(stored));
+    try {localStorage.setItem(RECENT_SEARCHES_KEY,JSON.stringify(recent));localStorage.setItem(LAST_RESULT_KEY,stored);}
+    catch { /* History is optional; the search itself already succeeded. */ }
+  }
+  function showStoredResult(stored:StoredResult) {
+    plannerRequestRef.current?.abort();
+    setLiveSearchStations(current=>[...current.filter(s=>s.id!==stored.from.id&&s.id!==stored.to.id),stored.from,stored.to]);
+    setStartId(stored.from.id);setStartSearch(stationDisplayName(stored.from.name));setTargetId(stored.to.id);setTargetSearch(stationDisplayName(stored.to.name));
+    setJourneyOptions(stored.journeys);setJourney(stored.journeys[0]);setJourneyEndpoints({start:stored.from,target:stored.to});
+    setStoredAt(stored.savedAt);setSelectedId(stored.from.id);setSearch(stored.from.name);setStationTrip(null);setRouteInfo(null);
+    setExploreOpen(false);setPlannerState("ready");setJourneyMessage("");setActiveView("connections");setMobileSheetState("half");
+  }
+  function searchFrom(from:Station,after:string) {
+    const target=journeyEndpoints?.target;
+    if(!target)return;
+    const departure=localDateTimeValue(new Date(Math.max(Date.parse(after)||0,Date.now())));
+    setLiveSearchStations(current=>[...current.filter(s=>s.id!==from.id),from]);
+    setStartId(from.id);setStartSearch(stationDisplayName(from.name));setJourneyDeparture(departure);setArriveBy(false);
+    void runPlanner({start:from,target,departure,arriveBy:false});
+  }
+
+  async function runPlanner(override?:{start:Station;target:Station;departure:string;arriveBy:boolean}) {
+    const start = override?.start ?? stationById.get(startId);
+    const target = override?.target ?? stationById.get(targetId);
+    const departureValue = override?.departure ?? journeyDeparture;
+    const byArrival = override?.arriveBy ?? arriveBy;
+    if (!override && (!startId || !targetId)) {
       setJourney(null);
       setJourneyMessage("Bitte Start und Ziel aus der Trefferliste auswählen.");
       return;
     }
-    if (startId === targetId) {
+    if (start && target && start.id === target.id) {
       setJourney(null);
       setJourneyMessage("Start und Ziel sind identisch. Bitte ein anderes Ziel auswählen.");
       return;
     }
-    if (!start || !target || !journeyDeparture) {
+    if (!start || !target || !departureValue) {
       setJourney(null);
       setJourneyMessage("Bahnhof oder Abfahrtszeit fehlen. Bitte die Auswahl noch einmal prüfen.");
       return;
@@ -1011,8 +1046,8 @@ export default function Home() {
       const results = await fetchLiveJourneys({
         from:start,
         to:target,
-        departure:berlinLocalToIso(journeyDeparture),
-        arriveBy,
+        departure:berlinLocalToIso(departureValue),
+        arriveBy:byArrival,
         maxTransfers:maxChanges,
         minTransferMinutes:transferMinutes,
         categories:plannerCategories,
@@ -1022,6 +1057,8 @@ export default function Home() {
       });
       if (controller.signal.aborted || generation !== plannerGenerationRef.current) return;
       const result = results[0] ?? null;
+      setStoredAt(null);
+      if (result) rememberSearch(start, target, results);
       setJourneyOptions(results);
       setJourney(result);
       setJourneyEndpoints(result ? { start, target } : null);
@@ -1034,8 +1071,10 @@ export default function Home() {
       if (result) { setActiveView("connections"); setMobileSheetState(current => current === "expanded" ? "half" : current); }
     } catch (error) {
       if (controller.signal.aborted || generation !== plannerGenerationRef.current || (error as Error).name === "AbortError") return;
+      const stored = parseStoredResult(readPreference(localStorage,LAST_RESULT_KEY));
+      if (stored && stored.from.id === start.id && stored.to.id === target.id) { showStoredResult(stored); return; }
       setPlannerState("error");
-      setJourneyMessage("Verbindungssuche derzeit nicht erreichbar. Bitte erneut versuchen.");
+      setJourneyMessage(navigator.onLine ? "Die Fahrplanquellen antworten gerade nicht. Bitte in einem Moment erneut versuchen." : "Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.");
     }
   }
 
@@ -1278,7 +1317,8 @@ export default function Home() {
           </div>}
         </>}
 
-        {plannerVisible && <PlannerPanel controls={exploreControls} sheetState={mobileSheetState} onSheetState={setMobileSheetState} onClose={resetMap} onScroll={markPanelScroll}
+        {plannerVisible && <PlannerPanel recent={recentSearches} onRecent={route=>openSavedRoute(route,false)} onStored={()=>{if(lastResult)showStoredResult(lastResult);}}
+          storedLabel={lastResult?`${stationDisplayName(lastResult.from.name)} → ${stationDisplayName(lastResult.to.name)}`:undefined} controls={exploreControls} sheetState={mobileSheetState} onSheetState={setMobileSheetState} onClose={resetMap} onScroll={markPanelScroll}
           returnLabel={journey ? `${clock(journey.startTime)}–${clock(journey.endTime)}` : undefined} onReturn={() => setExploreOpen(false)}
           nearbyLabel={nearestStation?.station.name} onNearby={() => { if(nearestStation){invalidatePlanner();setStartId(nearestStation.station.id);setStartSearch(stationDisplayName(nearestStation.station.name));} }}
           routes={savedRoutes} onSave={saveCurrentRoute} onOpenRoute={openSavedRoute} onRemoveRoute={id=>storeRoutes(savedRoutes.filter(route=>route.id!==id))}
@@ -1326,6 +1366,7 @@ export default function Home() {
             <div className="panel-body">
             <div className="journey-desktop-identity"><b>{primaryJourneyLeg?.name ?? "Verbindung"}</b><span>{stationDisplayName(selectedJourneyStart.name)} → {stationDisplayName(selectedJourneyTarget.name)}</span></div>
             <NetworkNotice/>
+            {storedAt && <p className="journey-stored-note" role="status">Gespeicherter Fahrplan vom {new Date(storedAt).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Berlin"})}. Ohne Echtzeit, bitte vor der Abfahrt neu suchen.</p>}
             <div className="journey-mobile-overview">
               <div className="journey-mobile-route">
                 <p className="journey-date-range">{journeyDateRange(journey)}</p>
@@ -1335,17 +1376,17 @@ export default function Home() {
               </div>
               <button type="button" onClick={() => { setExploreOpen(true); setMobileSheetState("expanded"); }} aria-label="Suche und Reiseoptionen ändern">Ändern</button>
             </div>
+            <DisruptionBox journey={journey} onSearchFrom={searchFrom} />
+            {!storedAt && journeyEndpoints && <JourneyWatch journey={journey} onUpdate={next=>{setJourney(next);setJourneyOptions(current=>current.map(item=>item.id===journey.id?next:item));}}
+              request={{from:journeyEndpoints.start,to:journeyEndpoints.target,maxTransfers:maxChanges,minTransferMinutes:transferMinutes,categories:plannerCategories,wheelchair:wheelchairRouting,bike:bikeRequired}} />}
             <JourneyAlternatives journeys={journeyOptions} selected={journey} limit={journeyOptionLimit} label={journeyOptionLabel} onSelect={chooseJourney} onMore={() => setJourneyOptionLimit(value => value + 8)} />
             <JourneyExport key={journey.id} journey={journey}/>
             <div className="journey-legs live-legs">
               {journey.transitLegs.map((leg, index) => {
-                const forecast=occupancyForecast(leg.startTime, leg.name);
-                const wait=transferWaitMinutes(journey,index);
                 return <article className={`live-journey-leg ${serviceClass(leg.category)}${journey.transitLegs.length === 1 ? " single-leg" : ""}`} key={`${leg.tripId ?? leg.name}-${index}`}>
                   <header><span className={`service-logo ${serviceClass(leg.category)}`} style={leg.category === "walk" ? undefined : serviceBadgeStyle(leg.category as PlannerCategory, leg.routeColor, leg.routeTextColor, leg.name, `${leg.operator ?? ""} ${leg.from.name} ${leg.to.name}`)}>{serviceBadgeLabel(leg.category, leg.name)}</span><span><b>{leg.name}</b>{leg.headsign ? <small>Richtung {stationDisplayName(leg.headsign)}</small> : null}</span>{leg.cancelled ? <span className="leg-live-state cancel">Ausfall</span> : null}</header>
                   <div className="leg-route-line"><span><b>{stationDisplayName(leg.from.name)}</b><RealtimeTime scheduled={leg.scheduledStartTime} actual={leg.startTime} realtime={leg.realtime} cancelled={leg.cancelled || leg.from.cancelled} cancellationLabel={leg.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact /><small><RealtimePlatform scheduled={leg.from.scheduledTrack} actual={leg.from.track} /></small></span><i aria-hidden="true">→</i><span><b>{stationDisplayName(leg.to.name)}</b><RealtimeTime scheduled={leg.scheduledEndTime} actual={leg.endTime} realtime={leg.realtime} cancelled={leg.cancelled || leg.to.cancelled} cancellationLabel={leg.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact /><small><RealtimePlatform scheduled={leg.to.scheduledTrack} actual={leg.to.track} /></small></span></div>
                   <div className="leg-facts"><span>{leg.stops.length} Halte</span><span>{formatDuration(Math.round(leg.durationSeconds / 60))}</span></div>
-                  {forecast.level >= 3 && <div className={`occupancy-forecast compact level-${forecast.level}`}><b>Hohe Auslastung erwartet</b><span className="occupancy-bars" aria-hidden="true">{[1,2,3].map((item) => <i className={item <= forecast.level ? "active" : ""} key={item} />)}</span></div>}
                   {leg.alerts.length > 0 && <div className="journey-alerts">{leg.alerts.slice(0,2).map((alert,alertIndex) => <p key={`${alert.header}-${alertIndex}`}><b>Hinweis:</b> {alert.header}</p>)}</div>}
                   <ol className="model-stop-list live-stop-list">{leg.stops.map((stop,stopIndex) => {
                     const actual=stop.departure ?? stop.arrival;
@@ -1355,13 +1396,13 @@ export default function Home() {
                       <RealtimeTime scheduled={planned} actual={actual} realtime={leg.realtime} cancelled={stop.cancelled || leg.cancelled} cancellationLabel={leg.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact />
                     </li>;
                   })}</ol>
-                  {wait !== null && <TransferNotice journey={journey} index={index} minutes={wait} />}
+                  <TransferNotice journey={journey} index={index} />
                 </article>;
               })}
             </div>
             {journey.legs.some((leg) => leg.category === "walk") && <p className="journey-walk-note">Fußwege am Start, Ziel oder beim Umstieg sind in der Gesamtdauer enthalten.</p>}
             {journeyQuality && journey.transfers > 0 && <div className={`transfer-quality ${journeyQuality.tone}`}><span><b>Umstieg {journeyQuality.label}</b><small>{journeyQuality.explanation}</small></span></div>}
-            <details className="journey-secondary-info"><summary>Reiseinformationen</summary><p>{journey.sourceLabel}{journey.updatedAt ? ` · Stand ${new Date(journey.updatedAt).toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit", timeZone:"Europe/Berlin" })}` : ""}</p>{journey.transitLegs.map((leg,index) => <div key={index}><b>{leg.name}</b>{leg.operator && <p>{leg.operator}</p>}<p>{leg.realtime ? "Echtzeit für diesen Fahrtabschnitt verfügbar" : "Fahrplandaten für diesen Fahrtabschnitt"}</p><p>{occupancyForecast(leg.startTime,leg.name).label} · Prognose, keine Live-Belegungsmessung</p>{leg.wheelchairAccessible && <p>Barrierefreiheit: {leg.wheelchairAccessible === "ACCESSIBLE" ? "als zugänglich gemeldet" : "Angabe des Verkehrsunternehmens: " + leg.wheelchairAccessible}</p>}</div>)}</details>
+            <details className="journey-secondary-info"><summary>Reiseinformationen</summary><p>{journey.sourceLabel}{journey.updatedAt ? ` · Stand ${new Date(journey.updatedAt).toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit", timeZone:"Europe/Berlin" })}` : ""}</p>{journey.transitLegs.map((leg,index) => <div key={index}><b>{leg.name}</b>{leg.operator && <p>{leg.operator}</p>}<p>{leg.realtime ? "Echtzeit für diesen Fahrtabschnitt verfügbar" : "Fahrplandaten für diesen Fahrtabschnitt"}</p>{leg.wheelchairAccessible && <p>Barrierefreiheit: {leg.wheelchairAccessible === "ACCESSIBLE" ? "als zugänglich gemeldet" : "Angabe des Verkehrsunternehmens: " + leg.wheelchairAccessible}</p>}</div>)}</details>
             {journey.warnings.length > 0 && <div className="journey-source-warnings">{journey.warnings.map((warning, index) => <p key={`${warning}-${index}`}>{warning}</p>)}</div>}
           </div>
           </section>

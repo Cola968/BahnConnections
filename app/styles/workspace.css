@@ -8,7 +8,7 @@ html[data-theme="dark"] .map-canvas .leaflet-tile-pane { filter:brightness(.65) 
 .station-point { filter:none!important; }
 .desktop-navigation { display:none; }
 .desktop-welcome { display:none; }
-.floating-panel { position:fixed; z-index:var(--z-sheet); color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; backdrop-filter:none; box-shadow:none; resize:none; }
+.floating-panel { position:fixed; z-index:var(--z-sheet); color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; box-shadow:none; resize:none; }
 .journey-card { padding:20px; }
 .station-card { padding:0; }
 .panel-tools { position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:52px; margin:0 0 16px; padding:4px 0; border-bottom:1px solid var(--line); }
@@ -18,7 +18,7 @@ html[data-theme="dark"] .map-canvas .leaflet-tile-pane { filter:brightness(.65) 
 .desktop-panel-actions button { min-width:36px; min-height:44px; border:0; border-radius:6px; color:var(--muted); background:none; font-size:calc(0.8125rem * var(--panel-scale,1)); }
 .desktop-panel-actions button:hover { background:var(--soft); }
 .mobile-sheet-summary,.mobile-sheet-actions,.mobile-sheet-restore { display:none; }
-.live-map-toolbar { position:absolute; z-index:650; top:calc(var(--app-header) + 16px); left:16px; display:flex; align-items:center; gap:8px; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--paper); box-shadow:0 2px 8px #17202b0d; transform:none; backdrop-filter:none; }
+.live-map-toolbar { position:absolute; z-index:650; top:calc(var(--app-header) + 16px); left:16px; display:flex; align-items:center; gap:8px; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--paper); box-shadow:0 2px 8px #17202b0d; transform:none; }
 .live-map-toolbar button { display:flex; align-items:center; gap:8px; min-height:40px; border:0; border-radius:6px; padding:8px 10px; background:none; color:var(--ink); font-size:calc(0.8125rem * var(--panel-scale,1)); font-weight:500; }
 .map-live-state { padding:0 10px 0 4px; color:var(--muted); font-size:calc(0.75rem * var(--panel-scale,1)); }
 .map-live-state::before { content:""; display:inline-block; width:6px; height:6px; margin-right:6px; border-radius:50%; background:#8c939d; }
@@ -64,7 +64,7 @@ html[data-theme="dark"] .map-canvas .leaflet-tile-pane { filter:brightness(.65) 
 .focus-mode .quick-map-actions button { display:none; }
 .focus-mode .quick-map-actions button:nth-child(2) { display:block; min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font-size:calc(0.875rem * var(--panel-scale,1)); }
 .focus-mode .quick-map-actions button::before { display:none; }
-.modal-backdrop { z-index:var(--z-dialog); background:#0f162066; backdrop-filter:none; }
+.modal-backdrop { z-index:var(--z-dialog); background:#0f162066; }
 .source-modal { color:var(--ink); background:var(--paper); max-height:80dvh; overflow:auto; border-radius:12px; }
 .source-modal h2 { font-size:calc(1.5rem * var(--panel-scale,1)); }.source-modal p,.source-modal li { font-size:calc(0.875rem * var(--panel-scale,1)); line-height:1.6; }.source-modal small { font-size:calc(0.75rem * var(--panel-scale,1)); }
 .source-modal .modal-close { min-width:44px; min-height:44px; }
@@ -276,14 +276,12 @@ html[data-theme="dark"] .map-canvas .leaflet-tile-pane { filter:brightness(.65) 
 
 /* Material roles: map controls are clear, content shells regular, menus elevated. */
 .live-map-toolbar,.map-menu-popover.detached,.walking-card,.map-legend,.mobile-sheet-restore {
-  background:var(--glass-elevated); border:1px solid var(--glass-stroke);
-  -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); box-shadow:var(--glass-shadow);
+  background:var(--glass-elevated); border:1px solid var(--glass-stroke); box-shadow:var(--glass-shadow);
 }
-.floating-panel { background:var(--glass-regular); border-color:var(--glass-stroke); -webkit-backdrop-filter:var(--glass-filter-strong); backdrop-filter:var(--glass-filter-strong); box-shadow:var(--glass-shadow); }
+.floating-panel { background:var(--glass-regular); border-color:var(--glass-stroke); box-shadow:var(--glass-shadow); }
 .journey-card { padding:20px; }
 .location-trigger,.leaflet-control-zoom {
-  background:var(--glass-clear)!important; border:1px solid var(--glass-stroke)!important;
-  -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter); box-shadow:var(--glass-shadow-soft)!important;
+  background:var(--glass-clear)!important; border:1px solid var(--glass-stroke)!important; box-shadow:var(--glass-shadow-soft)!important;
 }
 .leaflet-control-zoom a { background:transparent!important; }
 .station-point,.station-halo { filter:none!important; }
@@ -296,7 +294,6 @@ html[data-theme="dark"] .map-canvas { background:#0b0d0f; }
   .mobile-sheet-panel>.panel-tools {
     min-height:72px; grid-template-columns:minmax(0,1fr) 88px; margin:0 -16px 8px; padding:16px 12px 8px 16px;
     background:var(--glass-elevated); border:0; border-bottom:1px solid var(--line-subtle); box-shadow:none;
-    -webkit-backdrop-filter:var(--glass-filter); backdrop-filter:var(--glass-filter);
   }
   .mobile-sheet-panel>.panel-tools::before { top:8px; width:36px; height:4px; background:color-mix(in srgb,var(--muted) 45%,transparent); }
   .mobile-sheet-summary b { font-size:calc(var(--type-title) * var(--panel-scale,1)); font-weight:650; letter-spacing:-.02em; }
@@ -314,7 +311,7 @@ html[data-theme="dark"] .map-canvas { background:#0b0d0f; }
 }
 @media (max-width:1023px) and (min-height:521px) {
   .map-stage { padding-top:0; }
-  .topbar { background:transparent; border:0; box-shadow:none; pointer-events:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .topbar { background:transparent; border:0; box-shadow:none; pointer-events:none; }
   .brand,.header-actions,.topbar>.station-search { pointer-events:auto; }
   .live-map-toolbar { display:none; }
   .location-tools { top:calc(var(--app-header) + 72px); right:12px; }
@@ -334,14 +331,14 @@ html[data-theme="dark"] .map-canvas { background:#0b0d0f; }
   .brand,.mobile-map-view-button,.topbar>.station-search,.location-trigger,.leaflet-control-zoom,.floating-panel,.mobile-sheet-panel>.panel-tools,.map-menu-popover.detached { background:var(--paper)!important; }
 }
 @media (prefers-reduced-transparency:reduce) {
-  .brand,.mobile-map-view-button,.topbar>.station-search,.location-trigger,.leaflet-control-zoom,.floating-panel,.mobile-sheet-panel>.panel-tools,.map-menu-popover.detached { background:var(--paper)!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+  .brand,.mobile-map-view-button,.topbar>.station-search,.location-trigger,.leaflet-control-zoom,.floating-panel,.mobile-sheet-panel>.panel-tools,.map-menu-popover.detached { background:var(--paper)!important; }
 }
 @media (forced-colors:active) {
-  .brand,.mobile-map-view-button,.topbar>.station-search,.location-trigger,.leaflet-control-zoom,.floating-panel,.mobile-sheet-panel>.panel-tools,.map-menu-popover.detached { background:Canvas!important; border:1px solid CanvasText!important; box-shadow:none!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+  .brand,.mobile-map-view-button,.topbar>.station-search,.location-trigger,.leaflet-control-zoom,.floating-panel,.mobile-sheet-panel>.panel-tools,.map-menu-popover.detached { background:Canvas!important; border:1px solid CanvasText!important; box-shadow:none!important; }
 }
 
 /* Scrolled body text is masked at the navigation edge, without flattening the sheet itself. */
-.app-shell .mobile-sheet-panel[data-scrolled="true"]>.panel-tools { background:var(--glass-scroll-edge); -webkit-backdrop-filter:var(--glass-filter-strong); backdrop-filter:var(--glass-filter-strong); }
+.app-shell .mobile-sheet-panel[data-scrolled="true"]>.panel-tools { background:var(--glass-scroll-edge); }
 
 
 /* V44 · simple More menu */
