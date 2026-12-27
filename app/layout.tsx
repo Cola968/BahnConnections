@@ -32,20 +32,36 @@ import "./styles/v56-feature-polish.css";
 import "./styles/v56-travel-tools.css";
 import "./styles/v56-1-interactions.css";
 import "./styles/v57-station-radar.css";
+import "./styles/v57-2-turnaround.css";
+import "./styles/v60-premium.css";
+import "./styles/v61-station-calls.css";
+import "./styles/v62-station-operations.css";
 // Loaded last: the current visual language. Older files above provide layout mechanics.
 import "./styles/design.css";
 import { PwaRegister } from "./pwa-register";
+import { BrowserChrome } from "./browser-chrome";
+
+// Keep preview, installed PWA and future Play Store origins aligned with the real host.
+// Without an explicit HTTPS origin, framework metadata should use the request host.
+const configuredAppOrigin=process.env.NEXT_PUBLIC_APP_ORIGIN;
+const configuredMetadataBase=(()=>{
+ if(!configuredAppOrigin)return undefined;
+ try{
+  const url=new URL(configuredAppOrigin);
+  return url.protocol==="https:"&&!url.username&&!url.password&&url.pathname==="/"&&!url.search&&!url.hash?url:undefined;
+ }catch{return undefined;}
+})();
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://bahnconnections-de.a-stad.chatgpt.site"),
+  metadataBase: configuredMetadataBase,
   title: "BahnConnections – Bahnnetz, Live-Züge & Bahnhofstafeln",
-  description: "Interaktive Bahnkarte mit exakten Fahrtverläufen, Live-Abfahrten und vollständigen Halten für Fernverkehr, Regio, S- und U-Bahn.",
+  description: "Bahnkarte mit Verbindungssuche, Abfahrten und vom Datenanbieter gemeldeten Fahrtverläufen für Fernverkehr, Regio, S- und U-Bahn.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable:true, statusBarStyle:"default", title:"BahnConnections" },
   icons: { icon:[{ url:"/app-icon.svg", type:"image/svg+xml" },{ url:"/app-icon-192.png", sizes:"192x192", type:"image/png" }], apple:"/app-icon-192.png" },
   openGraph: {
     title: "BahnConnections",
-    description: "Live-Züge, exakte Fahrtverläufe und Bahnhofstafeln für Fernverkehr, Regio, S- und U-Bahn.",
+    description: "Bahnhofstafeln, Zugfahrten und Ankunftszeiten aus verfügbaren Fahrplandaten für Fernverkehr, Regio, S- und U-Bahn.",
     type: "website",
     locale: "de_DE",
     images: [{ url: "/og.png", width: 1792, height: 1024, alt: "BahnConnections – Fernverkehr direkt entdecken" }],
@@ -53,7 +69,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "BahnConnections",
-    description: "Live-Züge, exakte Fahrtverläufe und Bahnhofstafeln für Fernverkehr, Regio, S- und U-Bahn.",
+    description: "Bahnhofstafeln, Zugfahrten und Ankunftszeiten aus verfügbaren Fahrplandaten für Fernverkehr, Regio, S- und U-Bahn.",
     images: ["/og.png"],
   },
 };
@@ -62,9 +78,9 @@ export const viewport: Viewport = {
   width:"device-width",
   initialScale:1,
   viewportFit:"cover",
-  themeColor:"#ffd500",
+  themeColor:"#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="de"><body>{children}<PwaRegister /></body></html>;
+  return <html lang="de"><body>{children}<PwaRegister /><BrowserChrome /></body></html>;
 }

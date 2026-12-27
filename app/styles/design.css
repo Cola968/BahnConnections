@@ -405,3 +405,95 @@ html:root:root body .app-shell .planner-origin-location svg { display:none; }
 /* The map stays in the background so routes and stations carry the colour. */
 html[data-theme="light"] .map-canvas .leaflet-tile-pane { filter:saturate(.18) brightness(1.06) contrast(.9); }
 html:root:root body .settings-dialog :is(.settings-section-heading>p,.settings-tabs svg) { display:none; }
+
+/* ------------------------------------------------------------------
+   Views that came with V60 to V62, in the same quiet style. */
+html:root:root body .app-shell .v60-shortcuts-trigger { display:none!important; }
+html:root:root body .app-shell .board-results-summary { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+html:root:root body .app-shell .board-quick-views { display:flex; flex-wrap:wrap; gap:0 20px; padding:0 16px; }
+html:root:root body .app-shell .board-quick-views button { min-height:44px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--muted); font-weight:500; }
+html:root:root body .app-shell .board-quick-views button[aria-pressed="true"] { color:var(--ink); font-weight:700; box-shadow:inset 0 -3px 0 var(--action); }
+
+html:root:root body .app-shell .v58-map-source { position:absolute; z-index:400; right:12px; bottom:calc(20px + var(--bottom-navigation,0px)); display:flex; align-items:center; gap:10px; max-width:min(300px,calc(100% - 24px)); min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--paper); box-shadow:none; color:var(--ink); text-align:left; }
+html:root:root body .app-shell .v58-map-source>span:nth-child(2) { display:grid; flex:1; min-width:0; }
+html:root:root body .app-shell .v58-map-source small { color:var(--muted); font-size:.75rem; }
+html:root:root body .app-shell .v58-map-source>svg { display:none; }
+.v58-map-source-pulse { flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--muted); }
+.v58-map-source[data-quality="good"] .v58-map-source-pulse { background:var(--success); }
+.v58-map-source[data-quality="warning"] .v58-map-source-pulse { background:var(--warning); }
+
+html:root:root body .app-shell .v62-follow-hud { position:static; display:grid; gap:8px; width:auto; max-width:none; margin:0 0 12px; padding:12px 0; border:0; border-block:1px solid var(--line-subtle); border-radius:0; background:none; box-shadow:none; color:var(--ink); transform:none; }
+html:root:root body .app-shell .v62-follow-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+html:root:root body .app-shell .v62-follow-heading-copy { display:grid; flex:1; min-width:110px; }
+html:root:root body .app-shell .v62-follow-hud small { color:var(--muted); font-size:.75rem; }
+html:root:root body .app-shell .v62-follow-heading button { min-height:44px; padding:0; border:0; background:none; color:var(--ink); font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+html:root:root body .app-shell .v62-follow-route { display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,1fr); gap:8px; font-weight:600; }
+html:root:root body .app-shell .v62-follow-route>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html:root:root body .app-shell .v62-follow-status { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+html:root:root body .app-shell .v62-follow-expanded { display:grid; gap:8px; }
+html:root:root body .app-shell .v62-follow-times { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+html:root:root body .app-shell .v62-follow-times>div { display:grid; }
+html:root:root body .app-shell .v62-follow-times time { font-size:1.1875rem; font-weight:700; }
+html:root:root body .app-shell .v62-follow-expanded progress { width:100%; height:4px; accent-color:var(--action); }
+html:root:root body .app-shell .v62-follow-expanded p { margin:0; color:var(--muted); font-size:.8125rem; }
+
+html:root:root body .app-shell .v61-call-browser { margin:0; padding:0 16px; }
+html:root:root body .app-shell .v61-call-toggle { min-height:52px; padding-inline:0; }
+html:root:root body .app-shell .v61-call-toggle>span>svg { display:none; }
+html:root:root body .app-shell .v61-call-content { animation:none; }
+html:root:root body .app-shell .v61-call-browser :is(.v61-call-directions,.v62-call-quick-filters) { display:flex; flex-wrap:wrap; gap:0 20px; margin:0; }
+html:root:root body .app-shell .v61-call-browser :is(.v61-call-directions,.v62-call-quick-filters) button { min-height:44px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--muted); font-size:.875rem; font-weight:500; }
+html:root:root body .app-shell .v61-call-browser :is(.v61-call-directions,.v62-call-quick-filters) button[aria-pressed="true"] { color:var(--ink); font-weight:700; box-shadow:inset 0 -3px 0 var(--action); }
+html:root:root body .app-shell .v61-call-browser input { border:1px solid var(--line); border-radius:var(--radius-control); background:var(--paper); }
+html:root:root body .app-shell :is(.v61-call-status button,.v61-call-message button,.v61-call-more) { border:0; border-radius:0; background:none; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+html:root:root body .saved-routes .saved-route-now { border:1px solid var(--line); border-radius:var(--radius-control); background:none; font-weight:600; }
+
+html:root:root body .v60-shortcut-backdrop { position:fixed; inset:0; z-index:var(--z-dialog); display:grid; place-items:center; padding:16px; background:#0006; backdrop-filter:none; }
+html:root:root body .v60-shortcut-dialog { width:min(440px,100%); max-height:90dvh; overflow:auto; padding:20px; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--paper); box-shadow:none; color:var(--ink); }
+html:root:root body .v60-shortcut-dialog header { display:flex; align-items:center; justify-content:space-between; }
+html:root:root body .v60-shortcut-dialog :is(header small,.v60-shortcut-hint) { display:none; }
+
+/* A collapsed sheet is only its handle and title. */
+@media (max-width:1023px) {
+  html:root:root body .app-shell[data-mobile-sheet="collapsed"] .station-card.mobile-sheet-panel { height:64px!important; min-height:64px!important; max-height:64px!important; padding-bottom:0!important; overflow:hidden!important; }
+  html:root:root body .app-shell[data-mobile-sheet="collapsed"] .station-card :is(.panel-body,.station-section-tabs) { display:none!important; }
+  html:root:root body .app-shell[data-mobile-sheet="collapsed"] .station-card>.station-sheet-header { height:60px!important; min-height:60px!important; grid-template-rows:60px!important; }
+}
+
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation:none!important; transition:none!important; }
+html:root:root body .v60-recent-stations { display:block; margin:0; padding:12px 0 0; border:0; background:none; box-shadow:none; animation:none; }
+
+/* Filters and disruptions share the square, quiet controls. */
+html:root:root body .app-shell .board-filter-panel { margin:0; padding:12px 16px 16px; border:0; border-bottom:1px solid var(--line-subtle); border-radius:0; background:var(--paper); box-shadow:none; }
+html:root:root body .app-shell .board-filter-panel :is(button,select,input,.board-search) { border-radius:var(--radius-control)!important; box-shadow:none; }
+html:root:root body .app-shell .board-filter-panel .board-quick-views { padding:0; }
+html:root:root body .app-shell .board-filter-panel .board-quick-views button { border-radius:0!important; }
+html:root:root body .app-shell .board-filter-panel .board-search { display:flex!important; flex-direction:row!important; align-items:center; gap:8px; height:auto; min-height:44px; padding:0 12px; border:1px solid var(--line); }
+html:root:root body .app-shell .board-filter-panel .board-search>svg { position:static; flex:none; margin:0; transform:none; }
+html:root:root body .app-shell .board-filter-panel .board-search input { flex:1; min-width:0; min-height:42px; padding:0; border:0; background:none; }
+html:root:root body .app-shell :is(.station-disruptions,.station-info,.station-lines) :is(button,select,input,a) { border-radius:var(--radius-control)!important; box-shadow:none!important; }
+html:root:root body .app-shell .incident-line-badge { padding:0 0 0 7px!important; border:0!important; border-left:3px solid var(--line-color)!important; border-radius:0!important; background:none!important; color:var(--ink)!important; }
+html:root:root body .v60-shortcut-dialog dl { display:grid; margin:12px 0 0; }
+html:root:root body .v60-shortcut-dialog dl>div { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-top:1px solid var(--line-subtle); }
+html:root:root body .v60-shortcut-dialog dd { margin:0; }
+html:root:root body .v60-shortcut-dialog kbd { font:600 .875rem var(--font-figures); }
+@media (max-width:1023px) {
+html:root:root body .app-shell .station-card>.station-sheet-header { grid-template-columns:minmax(0,1fr) 88px!important; }
+html:root:root body .app-shell .station-sheet-header .mobile-sheet-actions { display:flex; gap:0; width:88px; }
+html:root:root body .app-shell .station-sheet-header .mobile-sheet-actions button { margin:0!important; width:44px!important; min-width:44px!important; }
+}
+html:root:root body .v60-shortcut-dialog header button { width:44px; height:44px; border:0; background:none; color:var(--ink); }
+@media (max-width:389px) {
+  html:root:root body .app-shell .station-sheet-header .station-section-tabs { gap:8px!important; padding:0 12px!important; }
+  html:root:root body .app-shell .station-sheet-header .station-section-tabs button { flex:1 0 auto!important; width:auto!important; min-width:44px!important; padding:0!important; font-size:.875rem!important; }
+}
+
+@media (max-width:1023px) {
+  html:root:root body .app-shell .station-sheet-header .station-section-tabs button { padding-inline:0!important; }
+}
+
+/* V62 behaviour: station sheets start compact, and a drag height overrides the preset. */
+@media (max-width:699px) and (min-height:521px) {
+  html:root:root body .app-shell[data-primary-panel="station"][data-mobile-sheet="half"] { --sheet-preset:clamp(300px,38dvh,340px); }
+  html:root:root body .app-shell[data-primary-panel="station"][data-mobile-sheet="half"] .station-card.mobile-sheet-panel { box-sizing:border-box; height:var(--mobile-sheet-height,clamp(300px,38dvh,340px))!important; min-height:0!important; max-height:var(--mobile-sheet-height,clamp(300px,38dvh,340px))!important; }
+}

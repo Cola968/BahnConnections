@@ -4,6 +4,11 @@ export function stationNameKey(value = "") {
     .normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
     .replace(/\s*[–—]\s*(?:zugang|eingang).*$/,"").replace(/\((?:s\+u|s|u)\)/g,"")
     .replace(/^(?:s\+u|s|u)\s+/,"").replace(/hauptbahnhof|hbf\.?/g,"hbf")
+    // Actual provider aliases: "Hermannstr. (Berlin)" ↔ "Berlin Hermannstraße";
+    // "Gesundbrunnen Bhf (Berlin)" ↔ "Berlin Gesundbrunnen".
+    // Keep Hbf (main station) distinct from the generic "Bhf" suffix.
+    .replace(/([a-z])str\.?(?=\s|\(|$)/g,"$1strasse")
+    .replace(/\bbhf\b(?=\s|\(|$)/g,"")
     .replace(/[^a-z0-9]+/g," ").trim();
 }
 export function stationDistanceMeters(a:NamedPoint,b:NamedPoint) {
@@ -19,7 +24,21 @@ function coreWords(name = "") {
 function sameStopOnSite(a:NamedPoint,b:NamedPoint,distance:number) {
   if(distance>150)return false;
   const [short,long]=[coreWords(a.name),coreWords(b.name)].sort((x,y)=>x.length-y.length);
-  return short.join("").length>=5&&short.every(word=>long.includes(word));
+  // "Celle" and "Celle West" share all words but are different stations.
+  return short.join("").length>=5&&short.every(word=>long.includes(word))&&compatibleStationRoles(short.join(" "),long.join(" "))&&compatibleStationRoles(long.join(" "),short.join(" "));
+}
+// Secondary aliases are accepted only at the station's coordinates. Keep
+// platform-independent roles (especially airport Fern-/Regionalbahnhof) intact.
+function stationAlias(value = "") {
+  return stationNameKey(value.replace(/\([^)]*\)/g," ")
+    .replace(/\bFernb(?:f)?\.?\b/gi,"Fernbahnhof"))
+    .replace(/\b(?:bahnhof|bf|hbf|markt)\b/g," ").replace(/\s+/g," ").trim();
+}
+function compatibleStationRoles(a:string,b:string) {
+  const roles=/\b(?:hbf|fern[a-z]*|regional[a-z]*|nord|sued|ost|west|mitte)\b/g;
+  const roleKey=(value:string)=>value.replace(/\b(nord|sued|ost|west)bahnhof\b/g,'$1').replace(/\bfernb(?:f)?\b/g,'fernbahnhof');
+  const left:string[]=roleKey(a).match(roles)??[],right:string[]=roleKey(b).match(roles)??[];
+  return left.every(role=>right.includes(role)) && right.every(role=>left.includes(role)||role==="hbf");
 }
 export function chooseStationMatch<T extends NamedPoint>(station:NamedPoint,candidates:T[]):T|null {
   const key=stationNameKey(station.name);
@@ -32,7 +51,20 @@ export function chooseStationMatch<T extends NamedPoint>(station:NamedPoint,cand
     // Require the same complete words and the existing geographic bound.
     const exact=name===key||name.split(' ').sort().join(' ')===key.split(' ').sort().join(' ');
     const qualified=key.length>=8&&name.length>=8&&(name.startsWith(key+' ')||key.startsWith(name+' '));
-    return distance<=1200&&(exact||qualified||sameStopOnSite(station,item,distance))?[{item,distance,score:exact?2:1}]:[];
+    // A provider may omit a city prefix ("S+U Hermannstraße") while the
+    // curated station has one ("Berlin Hermannstraße"). Accept only whole
+    // word suffixes and a much tighter bound than exact-name matches.
+    const cityPrefixVariant=distance<=450&&key.length>=8&&name.length>=8&&
+      (key.endsWith(' '+name)||name.endsWith(' '+key));
+    const alias=stationAlias(station.name),otherAlias=stationAlias(item.name);
+    const aliasWords=alias.split(' '),otherWords=otherAlias.split(' ');
+    const sameAlias=alias===otherAlias||aliasWords.slice().sort().join(' ')===otherWords.slice().sort().join(' ');
+    const municipalAlias=alias.endsWith(' '+otherAlias)||otherAlias.endsWith(' '+alias);
+    const safeAlias=distance<=450&&alias.length>=4&&otherAlias.length>=4&&
+      compatibleStationRoles(stationNameKey((station.name??'').replace(/\bFernbf\b/gi,'Fernbahnhof')),name)&&
+      (sameAlias||municipalAlias);
+    const onSite=sameStopOnSite(station,item,distance);
+    return distance<=1200&&(exact||qualified||cityPrefixVariant||safeAlias||onSite)?[{item,distance,score:exact?3:qualified?2:cityPrefixVariant?1:0}]:[];
   }).sort((a,b)=>b.score-a.score||a.distance-b.distance);
   const [first]=ranked;
   if(!first)return null;

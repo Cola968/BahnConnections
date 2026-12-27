@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { LiveJourney, LiveJourneyLeg } from "./live-journey";
 import { sortJourneys, walkingMinutes, type JourneySort } from "./journey-tools";
-import { transferAt } from "./transfer-safety";
+import { assessTransfer } from "./v60-transfer-assessment.ts";
 import { journeyStatus } from "./journey-status";
 import { formatDuration } from "./network-data";
 import { compactStationLabel, serviceBadgeStyle, type RailCategory } from "./transit-style";
@@ -54,13 +54,15 @@ function LegDetail({ leg }:{ leg:LiveJourneyLeg }) {
 }
 
 function TransferRow({ journey, index }:{ journey:LiveJourney; index:number }) {
-  const transfer = transferAt(journey, index);
-  if (!transfer) return null;
-  const { level, waitMinutes, walkMinutes, spareMinutes } = transfer;
-  const verdict = level === "tight" ? `Nur ${spareMinutes} Min. Reserve` : level === "ok" ? `${spareMinutes} Min. Reserve` : "Genug Zeit";
-  return <div className="jr-transfer" data-level={level}>
-    <b>{level === "missed" ? "Anschluss wird voraussichtlich verpasst" : `${waitMinutes} Min. Umstieg`}</b>
-    <span>{level === "missed" ? `Dir fehlen ${Math.abs(spareMinutes)} Min.` : verdict}{walkMinutes > 0 ? `, ${walkMinutes} Min. Fußweg eingerechnet` : ""}</span>
+  if (!journey.transitLegs[index + 1]) return null;
+  const { status, waitMinutes, walkMinutes, bufferMinutes, walkProvided, label, detail } = assessTransfer(journey, index);
+  const missed = status === "missed";
+  const counted = waitMinutes !== null && bufferMinutes !== null;
+  // Without a reported walk the time between trains is all we know, so no verdict is given.
+  const verdict = !walkProvided ? "Gleisweg nicht angegeben" : missed ? `Dir fehlen ${Math.abs(bufferMinutes ?? 0)} Min.` : `${status === "tight" ? "Nur " : ""}${bufferMinutes} Min. Reserve`;
+  return <div className="jr-transfer" data-level={missed || status === "cancelled" ? "missed" : status === "tight" ? "tight" : "ok"}>
+    <b>{missed ? "Anschluss wird voraussichtlich verpasst" : counted ? `${waitMinutes} Min. Umstieg` : label}</b>
+    <span>{counted ? `${verdict}${walkMinutes > 0 ? `, ${walkMinutes} Min. Fußweg eingerechnet` : ""}` : detail}</span>
   </div>;
 }
 
@@ -92,7 +94,7 @@ export function JourneyResults({ journeys, selected, from, to, limit, stored, no
     </header>
     <div className="jr-tools">
       <button type="button" onClick={onEarlier} disabled={stored}>Früher</button>
-      {listed.length > 1 && <label><span className="sr-only">Sortieren nach</span><select value={order} onChange={event => setOrder(event.target.value as JourneySort)}><option value="recommended">Empfohlen</option><option value="arrival">Früheste Ankunft</option><option value="duration">Kürzeste Reisezeit</option><option value="changes">Wenigste Umstiege</option><option value="walking">Wenigster Fußweg</option></select></label>}
+      {listed.length > 1 && <label><span className="sr-only">Sortieren nach</span><select value={order} onChange={event => setOrder(event.target.value as JourneySort)}><option value="recommended">Empfohlen</option><option value="arrival">Früheste Ankunft</option><option value="duration">Kürzeste Reisezeit</option><option value="changes">Wenigste Umstiege</option><option value="walking">Wenigster Fußweg</option><option value="transfer">Mehr Umstiegszeit</option></select></label>}
       <button type="button" onClick={onLater} disabled={stored}>Später</button>
     </div>
     <ol className="jr-list">{visible.map(journey => {
