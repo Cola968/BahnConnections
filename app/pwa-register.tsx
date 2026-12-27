@@ -78,6 +78,10 @@ export function PwaRegister() {
     void navigator.serviceWorker.register("/sw.js", { scope:"/", updateViaCache:"none" }).then(async (currentRegistration) => {
       if (!active) return;
       registration = currentRegistration;
+      void navigator.serviceWorker.ready.then((ready) => ready.active?.postMessage({
+        type:"CACHE_ASSETS",
+        urls:performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => name.startsWith(window.location.origin) && /\.(js|css|woff2?|json|svg|png)(\?|$)/.test(name) && !name.includes("/api/") && !name.includes("version.json")),
+      }));
 
       const inspectInstallingWorker = () => {
         const worker = currentRegistration.installing;

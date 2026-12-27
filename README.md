@@ -6,6 +6,10 @@ BahnConnections ist eine interaktive Bahnkarte und Fahrplanauskunft für Deutsch
 
 **Cloudflare-V56.2-Releasekandidat:** Die neue Version wird in [PR #64](https://github.com/Cola968/BahnConnections/pull/64) vorbereitet. Eine **eigenständige Cloudflare-Workers-Veröffentlichung wurde noch nicht durchgeführt**. Die Anleitung für die Ersteinrichtung per Smartphone: [Cloudflare Workers](docs/deploy/CLOUDFLARE-WORKERS.md). Vor Veröffentlichung ist die [V56.2-Release-Checkliste](docs/releases/V56.2-RELEASE-CHECKLIST.md) abzuarbeiten.
 
+## V58.0 · Neue Oberfläche und verlässliche Anschlüsse
+
+Änderungen, Testergebnisse und offene Punkte: [Bericht zu V58.0](docs/releases/V58.0-BERICHT.md). Unit-Tests: `pnpm test`.
+
 ## V56.2 · Störungszentrale und zuverlässige Echtzeitdaten
 
 - Suche und Kategorie-Filter für Meldungen, Bauarbeiten und Ausfälle; Hinweise aus Ankünften und Abfahrten werden zusammengeführt.

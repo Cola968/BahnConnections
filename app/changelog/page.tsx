@@ -1,7 +1,13 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Vinext native links work before hydration. */
 import {APP_VERSION_LABEL} from "../app-version";
 const releases=[
- {version:"V57.0",date:"13. Oktober 2026 · Beta",current:true,lead:"Dein Bahnhof, der ganze Zugverlauf und eine ruhigere mobile Ansicht.",tags:["Bahnhofsradar","Störungen","Mobile"],changes:[
+ {version:"V58.0",date:"Dezember 2026 · Beta",current:true,lead:"Neue Oberfläche und verlässliche Anschlüsse.",tags:["Design","Anschlüsse","Offline"],changes:[
+  ["Ruhigere Oberfläche","Flache Flächen, gut lesbare Zeiten und ein Dark Mode nach Systemeinstellung."],
+  ["Anschluss verpasst?","Verpasste Anschlüsse und Ausfälle werden gemeldet, die Suche startet auf Wunsch ab dort neu."],
+  ["Verbindung beobachten","Änderungen an Zeit und Gleis melden, solange die App geöffnet ist."],
+  ["Ohne Netz","Das letzte Ergebnis bleibt als Fahrplan ohne Echtzeit abrufbar."]
+ ]},
+ {version:"V57.0",date:"13. Oktober 2026 · Beta",current:false,lead:"Dein Bahnhof, der ganze Zugverlauf und eine ruhigere mobile Ansicht.",tags:["Bahnhofsradar","Störungen","Mobile"],changes:[
   ["Nur passende Züge","Der Radar zeigt bestätigte Bahnhofshalte. Alle, Ankommend oder Abgehend direkt auswählen."],
   ["Vom Start bis zum Ziel","Vollständige Fahrt mit allen gemeldeten Halten, nächstem Halt und Zielankunft."],
   ["Klarere Kartenmarker","Kleine Bahnsymbole, passende Verkehrsmittelfarben und genau ein Richtungspfeil vor dem Zug."],

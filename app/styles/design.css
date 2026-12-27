@@ -39,8 +39,8 @@ html:root:root body .route-search-pair>div::before { content:""; position:absolu
 html:root:root body .route-search-pair>div:last-child::before { background:var(--ink); }
 html:root:root body .route-search-pair>div:first-child::after { content:""; position:absolute; left:18px; bottom:-28px; width:2px; height:43px; background:var(--line); }
 html:root:root body .route-search-pair>div+div, html:root:root body .route-search-pair>button+div { border-top:1px solid var(--line-subtle); }
-html:root:root body .route-search-pair .route-station-search input { font-size:1.125rem; font-weight:600; }
-html:root:root body .route-search-pair .swap-button { border:1px solid var(--line-subtle); background:var(--paper); }
+html:root:root body .route-search-pair .route-station-search input { font-size:max(16px,calc(1.125rem * var(--panel-scale,1))); font-weight:600; }
+html:root:root body .route-search-pair .swap-button { z-index:4; border:1px solid var(--line-subtle); background:var(--paper); }
 
 html:root:root body .planner-time-row { gap:8px; }
 html:root:root body .planner-time-mode { gap:2px; padding:3px; border:0; background:var(--soft); }
@@ -56,7 +56,7 @@ html:root:root body .planner-footer { border-top:1px solid var(--line-subtle); b
 
 /* Panel headers and tabs */
 html:root:root body :is(.panel-tools,.planner-panel-header) { background:var(--paper); }
-html:root:root body .planner-panel-header h1 { font-size:1.375rem; font-weight:700; }
+html:root:root body .planner-panel-header h1 { font-size:calc(1.375rem * var(--panel-scale,1)); font-weight:700; }
 html:root:root body .journey-desktop-identity>b { font-family:var(--font-figures); font-size:2rem; }
 html:root:root body .journey-mobile-overview .journey-time-range { font-size:1.125rem; }
 
@@ -152,4 +152,9 @@ html:root:root body .journey-mobile-overview .journey-time-range__arrow { color:
 html:root:root body .journey-mobile-overview { align-items:start; }
 @media (max-width:1023px) {
   html:root:root body .app-shell .mobile-navigation { left:0!important; right:0!important; bottom:0; width:100%!important; max-width:none!important; transform:none!important; border-radius:0; }
+}
+
+/* The resize handle straddles the column border so it never covers map controls. */
+@media (min-width:1024px) {
+  html:root:root body .app-shell.desktop-workspace.has-primary-panel .desktop-panel-resizer { right:calc(var(--workspace-right,382px) - 9px); background:transparent; box-shadow:none; }
 }

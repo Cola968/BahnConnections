@@ -1,3 +1,13 @@
+# V58.0 · Neue Oberfläche und verlässliche Anschlüsse
+
+- Flaches, ruhiges Design mit eigener Schrift, einer Aktionsfarbe und Dark Mode nach Systemeinstellung.
+- Verpasste Anschlüsse werden erkannt (vorher als „0 Min. Umstieg“ angezeigt); Fußwege zählen mit.
+- „Ab hier neu suchen“ bei Ausfall oder verpasstem Anschluss.
+- Verbindung beobachten: Verspätung, Gleiswechsel und Ausfall, solange die App geöffnet ist.
+- Zuletzt gesucht und letztes Ergebnis ohne Netz, deutlich als Fahrplan ohne Echtzeit markiert.
+- Geschätzte Auslastungsanzeige entfernt: Sie beruhte nur auf Uhrzeit und Wochentag.
+- Bekannte Schwachstellen in Abhängigkeiten behoben, Security-Header ergänzt.
+
 # V57.0 · Bahnhofsradar, vollständige Zugverläufe und mobile Störungsansicht
 
 - Radar auf bestätigte Halte am ausgewählten Bahnhof begrenzt, mit Alle/Ankommend/Abgehend.
