@@ -1,7 +1,6 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { GlassContent, GlassScene, GlassSurface } from "@glass-sdk/liquid-glass";
 import { UiIcon, type IconName } from "./ui-icon";
 
 export type DesktopView = "connections" | "map" | "departures" | "settings" | "stats";
@@ -27,10 +26,6 @@ export function MobileNavigation({ value, onChange, onMore, moreOpen, language="
   const secondaryActive = moreOpen || value === "stats" || value === "settings";
   const selectedIndex = secondaryActive ? 3 : Math.max(0,mobileDestinations.findIndex(item => item.view === value));
   return <nav className="mobile-navigation" aria-label={language==="en"?"Main navigation":"Mobile Hauptnavigation"} style={{ "--mobile-nav-index":selectedIndex, "--mobile-nav-offset":`${selectedIndex*100}%` } as CSSProperties}>
-    <GlassScene className="mobile-nav-glass-material" material="regular" motion="reduced" aria-hidden="true">
-      <GlassContent><span className="mobile-nav-glass-content" /></GlassContent>
-      <GlassSurface className="mobile-nav-glass-surface" radius={22} refraction={8} interactive={false} />
-    </GlassScene>
     {mobileDestinations.map(({ view, label, icon }) => {
       const active=!moreOpen && value===view;
       const displayLabel=language==="en"?({connections:"Plan",map:"Map",departures:"Departures"} as Record<string,string>)[view]:(view==="connections"?"Planen":label);

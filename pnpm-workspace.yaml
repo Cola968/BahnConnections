@@ -1,9 +1,7 @@
 allowBuilds:
-  '@vgpu/adapter-node': false
   esbuild: true
   sharp: false
   unrs-resolver: false
-  webgpu: false
   workerd: true
-minimumReleaseAgeExclude:
-  - '@glass-sdk/liquid-glass@0.0.1'
+overrides:
+  fflate@>=0.7.0 <0.7.5: 0.7.5

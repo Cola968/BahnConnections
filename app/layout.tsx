@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import "@glass-sdk/liquid-glass/styles.css";
 import "./globals.css";
 import "./styles/tokens.css";
 import "./styles/controls.css";
 import "./styles/workspace.css";
 import "./styles/transport.css";
 import "./desktop-workspace.css";
-import "./styles/liquid-glass.css";
 import "./styles/profile.css";
 import "./styles/content-layout.css";
 import "./styles/designer-v48.css";
