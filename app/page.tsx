@@ -12,12 +12,9 @@ import { addRecentSearch, LAST_RESULT_KEY, parseStoredResult, RECENT_SEARCHES_KE
 import { SettingsDialog, parseLocalProfile, type LocalProfile } from "./settings-dialog";
 import { APP_VERSION_LABEL } from "./app-version";
 import { DesktopNavigation, MobileNavigation, type DesktopView } from "./desktop-navigation";
-import { UiIcon } from "./ui-icon";
-import { RealtimeTime } from "./realtime-time";
-import { RealtimePlatform } from "./realtime-platform";
-import { JourneyTimeRange } from "./journey-time-range";
+import { BrandMark, UiIcon } from "./ui-icon";
+import { JourneyResults } from "./journey-results";
 import { JourneyExport } from "./journey-export";
-import { journeyDateRange } from "./journey-tools";
 import { NetworkNotice } from "./network-notice";
 import { realtimeTooltip } from "./realtime-tooltip";
 import { readPreference, readPreferenceJson, readPreferenceIds } from "./local-preferences";
@@ -28,7 +25,6 @@ import { matchesStationCall, type StationRadarDirection } from "./station-radar-
 import { useLiveMap } from "./use-live-map";
 import { LiveTripInspector } from "./live-trip-inspector";
 import { TrainRadarHud } from "./train-radar-hud";
-import { JourneyAlternatives, TransferNotice } from "./journey-alternatives";
 import { LiveBoard, type BoardMapTrip, type BoardSummary } from "./live-board";
 import { fetchLiveJourneys, journeyPoints, type LiveJourney, type PlannerCategory } from "./live-journey";
 import { activeEstimatedPosition, matchesLiveStatus, type LiveTrainCategory, type LiveTrip } from "./live-trains";
@@ -36,13 +32,12 @@ import { SmartSearch } from "./smart-search";
 import { buildStationImportance, NetworkStats } from "./network-stats";
 import { MOBILE_SHEET_HEIGHT_EVENT, PanelTools, usePanelControls, type MobileSheetState } from "./panel-tools";
 import { DesktopPanelResizer } from "./desktop-panel-resizer";
-import { transfers as journeyTransfers } from "./transfer-safety";
 import { StationSubNavigation } from "./station-sub-navigation";
 import { StationStats } from "./station-stats";
 import { StationMapRenderer } from "./station-map-renderer";
 import { StationLines, type StationLineSummary } from "./station-lines";
 import { StationDisruptions } from "./station-disruptions";
-import { compactStationLabel, serviceBadgeStyle, serviceColors } from "./transit-style";
+import { compactStationLabel, serviceColors } from "./transit-style";
 import {
   estimateMinutes,
   formatDuration,
@@ -124,34 +119,6 @@ function berlinLocalToIso(value: string) {
   return new Date(instant).toISOString();
 }
 
-function serviceClass(category: PlannerCategory | "walk") {
-  return category === "fern" ? "ice" : category === "sbahn" ? "sbahn" : category === "ubahn" ? "ubahn" : category === "tram" ? "tram" : category === "regional" ? "regional" : "walk";
-}
-
-function serviceBadgeLabel(category: PlannerCategory | "walk", name: string) {
-  if (category === "sbahn" || category === "ubahn" || category === "tram") return name.replace(/\s+/g, "");
-  if (category === "regional") return name.match(/^(RE|RB|IRE|MEX)/i)?.[0]?.toUpperCase() ?? "R";
-  return name.match(/^(ICE|IC|EC|RJX?|TGV|NJ|EN|FLX)/i)?.[0]?.toUpperCase() ?? "ICE";
-}
-
-function liveJourneyQuality(journey: LiveJourney) {
-  if (!journey.transfers) return { label:"Direkt", tone:"good", explanation:"Kein Fahrzeugwechsel nötig." };
-  const changes = journeyTransfers(journey);
-  const shortest = Math.min(...changes.map(change => change.spareMinutes));
-  const basis = journey.realtime ? "mit aktueller Echtzeit" : "nach Fahrplan, ohne Echtzeit";
-  const tone = shortest < 4 ? "risk" : shortest < 10 ? "medium" : "good";
-  const label = shortest < 0 ? "nicht erreichbar" : tone === "risk" ? "knapp" : tone === "medium" ? "machbar" : "komfortabel";
-  return { label, tone, explanation:`Kleinste Reserve nach Fußweg: ${shortest} Min. · ${basis}.` };
-}
-
-function journeyOptionLabel(option: LiveJourney, fastest?: LiveJourney) {
-  if (!fastest || option.id === fastest.id) return "Schnellste";
-  if (option.transfers < fastest.transfers) return "Wenig Umstiege";
-  const changes = journeyTransfers(option);
-  if (changes.length && changes.every(change => change.level === "good")) return "Robuster Umstieg";
-  return "Spätere Abfahrt";
-}
-
 function exactTripSegments(trip: BoardMapTrip) {
   return trip.segments.flatMap((segment) => splitRailGeometry(segment));
 }
@@ -168,12 +135,12 @@ function PassengerLegend() { return <div className="passenger-legend"><span><i c
 
 export default function Home() {
   const [desktopWorkspace, setDesktopWorkspace] = useState(false);
-  const [activeView, setActiveView] = useState<DesktopView>("map");
+  const [activeView, setActiveView] = useState<DesktopView>("connections");
   const desktopView = activeView, mobileView = activeView;
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
     const update = () => setDesktopWorkspace(query.matches);
-    const timer = window.setTimeout(() => { if (query.matches) setActiveView("connections"); update(); },0);
+    const timer = window.setTimeout(() => { update(); },0);
     query.addEventListener("change", update);
     window.addEventListener("resize", update);
     return () => { window.clearTimeout(timer); query.removeEventListener("change", update); window.removeEventListener("resize", update); };
@@ -229,7 +196,7 @@ export default function Home() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [liveFiltersOpen, setLiveFiltersOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(true);
   const [, setViewMenuOpen] = useState(false);
   const [boardSummary, setBoardSummary] = useState<BoardSummary | null>(null);
   const [stationLineSummary, setStationLineSummary] = useState<StationLineSummary | null>(null);
@@ -247,7 +214,7 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [journeyDeparture, setJourneyDeparture] = useState("");
   const [journeyOptionLimit, setJourneyOptionLimit] = useState(8);
-  const [mobileSheetState, setMobileSheetState] = useState<MobileSheetState>("half");
+  const [mobileSheetState, setMobileSheetState] = useState<MobileSheetState>("expanded");
   const stationLinkAppliedRef = useRef(false);
   const plannerLinkAppliedRef = useRef(false);
   const [mobileSheetHeight, setMobileSheetHeight] = useState<number | null>(null);
@@ -259,10 +226,10 @@ export default function Home() {
   const [walkStatus, setWalkStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [walkMessage, setWalkMessage] = useState("");
 
-  const exploreControls = usePanelControls("explore-v3");
-  const stationControls = usePanelControls("station-v2");
-  const journeyControls = usePanelControls("journey-v3");
-  const tripControls = usePanelControls("live-trip-v2");
+  const exploreControls = usePanelControls();
+  const stationControls = usePanelControls();
+  const journeyControls = usePanelControls();
+  const tripControls = usePanelControls();
   const handleBoardSummary = useCallback((summary: BoardSummary) => setBoardSummary(summary), []);
   const handleStationLineSummary = useCallback((summary: StationLineSummary) => setStationLineSummary(summary), []);
   const handleStationTrips = useCallback((trips: BoardMapTrip[]) => setStationTrips(trips), []);
@@ -452,7 +419,7 @@ export default function Home() {
   useEffect(() => {
     if (!preferencesReady) return;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#141922":"#ffffff");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#1c1c1c":"#ffd500");
     document.documentElement.dataset.contrast = highContrast ? "high" : "normal";
     document.documentElement.dataset.font = fontScale;
     document.documentElement.dataset.motion = reducedMotion ? "reduced" : "full";
@@ -503,7 +470,7 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       stationLinkAppliedRef.current = true;
       setSelectedId(station.id); setSearch(station.name); setStationPanel("live");
-      setActiveView("departures"); setMobileSheetState("half");
+      setExploreOpen(false); setActiveView("departures"); setMobileSheetState("half");
     }, 0);
     return () => window.clearTimeout(timer);
   }, [stationById]);
@@ -752,8 +719,8 @@ export default function Home() {
       const baseRadius = hierarchy.radius;
       const connected = overviewRoutesVisible ? connections.find((connection) => connection.station.id === station.id) : undefined;
       const markerPalette = theme === "dark"
-        ? { edge:"#b8c7ce", low:"#202427", medium:"#4a565c", high:"#667881", active:"#6f99bd", halo:"#98aab2" }
-        : { edge:"#0a7187", low:"#f8fdfe", medium:"#c5ebf0", high:"#3eafc0", active:"#2f7db8", halo:"#198da0" };
+        ? { edge:"#c9c9c9", low:"#1c1c1c", medium:"#4a4a4a", high:"#8a8a8a", active:"#ffd500", halo:"#c9c9c9" }
+        : { edge:"#3d3d3d", low:"#ffffff", medium:"#d2d2d2", high:"#7a7a7a", active:"#141414", halo:"#3d3d3d" };
       const passengerFill = hierarchy.level >= 3 ? markerPalette.high : hierarchy.level === 2 ? markerPalette.medium : markerPalette.low;
       const passengerClass = station.passengerBand === "> 1.000" ? "passenger-high" : station.passengerBand === "100 - 1.000" ? "passenger-medium" : station.passengerBand === "< 100" ? "passenger-low" : "";
       const markerClasses = [
@@ -770,7 +737,7 @@ export default function Home() {
         color: isSelected || isDestination ? "#fff" : isTransfer ? (theme === "dark" ? "#d0b57e" : "#9a7233") : markerPalette.edge,
         opacity: journey ? .24 : .99,
         weight: journey ? 1 : isSelected || isDestination ? 2.2 : isTransfer ? 2.6 : baseRadius >= 9 ? 2.8 : baseRadius >= 5 ? 2.15 : 1.45,
-        fillColor: isSelected || isDestination ? markerPalette.active : isTransfer ? (theme === "dark" ? "#725f3c" : "#e8d8b8") : minimalMode ? markerPalette.edge : isConnected ? (theme === "dark" ? "#2d6470" : "#bce4ea") : passengerFill,
+        fillColor: isSelected || isDestination ? markerPalette.active : isTransfer ? (theme === "dark" ? "#725f3c" : "#e8d8b8") : minimalMode ? markerPalette.edge : isConnected ? (theme === "dark" ? "#6b6b6b" : "#ffe45c") : passengerFill,
         fillOpacity: journey ? .15 : hierarchy.unknown ? .08 : hierarchy.level === 1 ? .45 : .76,
         className: markerClasses,
       }).addTo(layer);
@@ -1007,8 +974,18 @@ export default function Home() {
     if(!target)return;
     const departure=localDateTimeValue(new Date(Math.max(Date.parse(after)||0,Date.now())));
     setLiveSearchStations(current=>[...current.filter(s=>s.id!==from.id),from]);
-    setStartId(from.id);setStartSearch(stationDisplayName(from.name));setJourneyDeparture(departure);setArriveBy(false);
+    setStartId(from.id);setStartSearch(stationDisplayName(from.name));setJourneyDeparture(departure);setArriveBy(false);setExploreOpen(true);
     void runPlanner({start:from,target,departure,arriveBy:false});
+  }
+
+  function searchAround(direction:"earlier"|"later") {
+    if(!journeyEndpoints||!journeyOptions.length)return;
+    const byArrival=direction==="earlier";
+    const times=journeyOptions.map(item=>Date.parse(byArrival?item.endTime:item.startTime)).filter(Number.isFinite);
+    if(!times.length)return;
+    const departure=localDateTimeValue(new Date(byArrival?Math.min(...times)-60_000:Math.max(...times)+60_000));
+    setJourneyDeparture(departure);setArriveBy(byArrival);setExploreOpen(true);
+    void runPlanner({...journeyEndpoints,departure,arriveBy:byArrival});
   }
 
   async function runPlanner(override?:{start:Station;target:Station;departure:string;arriveBy:boolean}) {
@@ -1184,8 +1161,6 @@ export default function Home() {
   const planTarget = stationById.get(targetId);
   const selectedJourneyStart = journeyEndpoints?.start ?? planStart;
   const selectedJourneyTarget = journeyEndpoints?.target ?? planTarget;
-  const journeyQuality = journey ? liveJourneyQuality(journey) : null;
-  const primaryJourneyLeg = journey?.transitLegs[0] ?? null;
   const departuresView = desktopWorkspace ? desktopView === "departures" : mobileView === "departures";
   const desktopSearchMode = desktopWorkspace && desktopView === "connections" && (!journey || exploreOpen);
   const desktopJourneyMode = desktopWorkspace && desktopView === "connections" && Boolean(journey) && !exploreOpen;
@@ -1210,7 +1185,7 @@ export default function Home() {
     setExploreOpen(view === "connections" && !journey);
     if (view === "map" && !desktopWorkspace) { setMobileSheetState("collapsed"); return; }
     setMobileSheetHeight(null);
-    setMobileSheetState(view === "connections" && !journey && !desktopWorkspace ? "half" : view === "connections" && !journey ? "expanded" : "half");
+    setMobileSheetState(view === "connections" && !journey ? "expanded" : "half");
     if (view === "departures") {
       setSelectedLiveTrip(null); setStationPanel("live"); setSidebarCollapsed(false);
       if (!selected) selectStation(allStations.find(station => station.id === startId) ?? allStations[0]);
@@ -1256,7 +1231,7 @@ export default function Home() {
       {desktopWorkspace && primaryPanelOpen && !desktopSearchMode && <DesktopPanelResizer />}
       <header className="topbar">
         <button type="button" className="brand" onClick={resetMap} aria-label="BahnConnections Startansicht">
-          <span className="brand-mark">B</span><span className="brand-name">BahnConnections</span><span className="beta">{APP_VERSION_LABEL}</span>
+          <BrandMark /><span className="brand-name">BahnConnections</span><span className="beta">{APP_VERSION_LABEL}</span>
         </button>
         <DesktopNavigation value={desktopView} onChange={navigate} language={language} />
         <SmartSearch stations={allStations} value={search} onChange={setSearch} onSelect={selectStation} favoriteIds={favoriteIds} liveTransit />
@@ -1297,6 +1272,7 @@ export default function Home() {
             <div className="map-filter-section"><div className="map-filter-label">{language==="en"?"Train types":"Zugarten"}</div><div className="map-filter-grid">
               {([["fern","ICE / IC"],["regional","RE / RB"],["sbahn","S-Bahn"],["ubahn","U-Bahn"],["tram","Tram"]] as const).map(([id,label])=><button type="button" key={id} className={liveCategories.includes(id)?"active":""} aria-pressed={liveCategories.includes(id)} onClick={()=>toggleLiveCategory(id)}>{label}{liveCategories.includes(id)&&<UiIcon name="check"/>}</button>)}
             </div></div>
+            <div className="map-filter-section"><div className="map-filter-label">{language==="en"?"Station size by passengers":"Bahnhofsgröße nach Reisenden"}</div><PassengerLegend /></div>
             <div className="map-filter-section"><div className="map-filter-label">{language==="en"?"Punctuality":"Pünktlichkeit"}</div><div className="map-filter-status" role="group" aria-label="Pünktlichkeit">
               {([["all",language==="en"?"All":"Alle"],["delayed",language==="en"?"Delayed":"Verspätet"],["ontime",language==="en"?"On time":"Pünktlich"]] as const).map(([id,label])=><button type="button" key={id} className={liveStatusFilter===id?"active":""} aria-pressed={liveStatusFilter===id} onClick={()=>{setLiveVisible(true);setLiveView("trains");setLiveStatusFilter(id);}}>{label}</button>)}
             </div></div>
@@ -1342,7 +1318,7 @@ export default function Home() {
 
         {!statsOpen && !plannerVisible && (!journey || departuresView) && !selectedLiveTrip && selected && !sidebarCollapsed ? (
           <aside className={`station-card floating-panel mobile-sheet-panel station-right${stationPanel !== "live" ? " detail-width" : ""}`} style={stationControls.style} onScroll={markPanelScroll}>
-            <PanelTools controls={stationControls} label="Bahnhof" onClose={resetMap} mobileState={mobileSheetState} onMobileStateChange={setMobileSheetState} mobileTitle={stationDisplayName(selected.name)} mobileSummary="" fullTitle={selected.name} subNavigation={<StationSubNavigation value={stationPanel} onChange={setStationPanel} />} />
+            <PanelTools label="Bahnhof" onClose={resetMap} mobileState={mobileSheetState} onMobileStateChange={setMobileSheetState} mobileTitle={stationDisplayName(selected.name)} mobileSummary="" fullTitle={selected.name} subNavigation={<StationSubNavigation value={stationPanel} onChange={setStationPanel} />} />
             <div className="panel-body">
             <div className="station-context-bar"><button onClick={() => { setSelectedId(null); setBoardSummary(null); setStationLineSummary(null); setStationTrip(null); setStationTrips([]); }}>← Übersicht</button><span /><button onClick={() => { if (window.matchMedia("(max-width: 1023px)").matches) setMobileSheetState("collapsed"); else setSidebarCollapsed(true); }}>Einklappen →</button></div>
             <div id="station-panel-live" role="tabpanel" aria-labelledby="station-tab-live" hidden={stationPanel !== "live"}><LiveBoard key={selected.id} station={selected} onSummary={handleBoardSummary} onMapTrip={showBoardTripOnMap} /></div>
@@ -1362,46 +1338,20 @@ export default function Home() {
 
         {journey && !departuresView && !statsOpen && !plannerVisible && selectedJourneyStart && selectedJourneyTarget && (
           <section className="journey-card floating-panel mobile-sheet-panel" style={journeyControls.style} onScroll={markPanelScroll}>
-            <PanelTools controls={journeyControls} label="Verbindung" onClose={resetMap} mobileState={mobileSheetState} onMobileStateChange={setMobileSheetState} mobileTitle={primaryJourneyLeg?.name ?? "Verbindung"} mobileSummary={`${stationDisplayName(selectedJourneyStart.name)} → ${stationDisplayName(selectedJourneyTarget.name)}`} />
+            <PanelTools label="Verbindung" onClose={resetMap} mobileState={mobileSheetState} onMobileStateChange={setMobileSheetState} mobileTitle={`${stationDisplayName(selectedJourneyStart.name)} – ${stationDisplayName(selectedJourneyTarget.name)}`} mobileSummary={mobileSheetState === "collapsed" ? mobileSheetSummary : ""} />
             <div className="panel-body">
-            <div className="journey-desktop-identity"><b>{primaryJourneyLeg?.name ?? "Verbindung"}</b><span>{stationDisplayName(selectedJourneyStart.name)} → {stationDisplayName(selectedJourneyTarget.name)}</span></div>
             <NetworkNotice/>
             {storedAt && <p className="journey-stored-note" role="status">Gespeicherter Fahrplan vom {new Date(storedAt).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Berlin"})}. Ohne Echtzeit, bitte vor der Abfahrt neu suchen.</p>}
-            <div className="journey-mobile-overview">
-              <div className="journey-mobile-route">
-                <p className="journey-date-range">{journeyDateRange(journey)}</p>
-                <JourneyTimeRange journey={journey} />
-                <small>{formatDuration(Math.round(journey.durationSeconds / 60))} · {journey.transfers ? `${journey.transfers} Umstieg${journey.transfers > 1 ? "e" : ""}` : "Direkt"}</small>
-                {journey.cancelled && <small className="journey-disruption" role="status">Ausfall · Fahrtabschnitte prüfen</small>}
-              </div>
-              <button type="button" onClick={() => { setExploreOpen(true); setMobileSheetState("expanded"); }} aria-label="Suche und Reiseoptionen ändern">Ändern</button>
-            </div>
-            <DisruptionBox journey={journey} onSearchFrom={searchFrom} />
-            {!storedAt && journeyEndpoints && <JourneyWatch journey={journey} onUpdate={next=>{setJourney(next);setJourneyOptions(current=>current.map(item=>item.id===journey.id?next:item));}}
-              request={{from:journeyEndpoints.start,to:journeyEndpoints.target,maxTransfers:maxChanges,minTransferMinutes:transferMinutes,categories:plannerCategories,wheelchair:wheelchairRouting,bike:bikeRequired}} />}
-            <JourneyAlternatives journeys={journeyOptions} selected={journey} limit={journeyOptionLimit} label={journeyOptionLabel} onSelect={chooseJourney} onMore={() => setJourneyOptionLimit(value => value + 8)} />
-            <JourneyExport key={journey.id} journey={journey}/>
-            <div className="journey-legs live-legs">
-              {journey.transitLegs.map((leg, index) => {
-                return <article className={`live-journey-leg ${serviceClass(leg.category)}${journey.transitLegs.length === 1 ? " single-leg" : ""}`} key={`${leg.tripId ?? leg.name}-${index}`}>
-                  <header><span className={`service-logo ${serviceClass(leg.category)}`} style={leg.category === "walk" ? undefined : serviceBadgeStyle(leg.category as PlannerCategory, leg.routeColor, leg.routeTextColor, leg.name, `${leg.operator ?? ""} ${leg.from.name} ${leg.to.name}`)}>{serviceBadgeLabel(leg.category, leg.name)}</span><span><b>{leg.name}</b>{leg.headsign ? <small>Richtung {stationDisplayName(leg.headsign)}</small> : null}</span>{leg.cancelled ? <span className="leg-live-state cancel">Ausfall</span> : null}</header>
-                  <div className="leg-route-line"><span><b>{stationDisplayName(leg.from.name)}</b><RealtimeTime scheduled={leg.scheduledStartTime} actual={leg.startTime} realtime={leg.realtime} cancelled={leg.cancelled || leg.from.cancelled} cancellationLabel={leg.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact /><small><RealtimePlatform scheduled={leg.from.scheduledTrack} actual={leg.from.track} /></small></span><i aria-hidden="true">→</i><span><b>{stationDisplayName(leg.to.name)}</b><RealtimeTime scheduled={leg.scheduledEndTime} actual={leg.endTime} realtime={leg.realtime} cancelled={leg.cancelled || leg.to.cancelled} cancellationLabel={leg.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact /><small><RealtimePlatform scheduled={leg.to.scheduledTrack} actual={leg.to.track} /></small></span></div>
-                  <div className="leg-facts"><span>{leg.stops.length} Halte</span><span>{formatDuration(Math.round(leg.durationSeconds / 60))}</span></div>
-                  {leg.alerts.length > 0 && <div className="journey-alerts">{leg.alerts.slice(0,2).map((alert,alertIndex) => <p key={`${alert.header}-${alertIndex}`}><b>Hinweis:</b> {alert.header}</p>)}</div>}
-                  <ol className="model-stop-list live-stop-list">{leg.stops.map((stop,stopIndex) => {
-                    const actual=stop.departure ?? stop.arrival;
-                    const planned=stop.scheduledDeparture ?? stop.scheduledArrival;
-                    return <li className={stop.cancelled || leg.cancelled ? "cancelled" : ""} key={`${stop.id ?? stop.name}-${stopIndex}`}>
-                      <i aria-hidden="true" /><span className="stop-description"><b>{stationDisplayName(stop.name)}</b><small><RealtimePlatform scheduled={stop.scheduledTrack} actual={stop.track} /></small></span>
-                      <RealtimeTime scheduled={planned} actual={actual} realtime={leg.realtime} cancelled={stop.cancelled || leg.cancelled} cancellationLabel={leg.cancelled ? "Fahrtabschnitt entfällt" : "Halt entfällt"} compact />
-                    </li>;
-                  })}</ol>
-                  <TransferNotice journey={journey} index={index} />
-                </article>;
-              })}
-            </div>
-            {journey.legs.some((leg) => leg.category === "walk") && <p className="journey-walk-note">Fußwege am Start, Ziel oder beim Umstieg sind in der Gesamtdauer enthalten.</p>}
-            {journeyQuality && journey.transfers > 0 && <div className={`transfer-quality ${journeyQuality.tone}`}><span><b>Umstieg {journeyQuality.label}</b><small>{journeyQuality.explanation}</small></span></div>}
+            <JourneyResults journeys={journeyOptions} selected={journey} from={selectedJourneyStart.name} to={selectedJourneyTarget.name} limit={journeyOptionLimit} stored={Boolean(storedAt)}
+              onSelect={chooseJourney} onMore={() => setJourneyOptionLimit(value => value + 8)}
+              onChange={() => { setExploreOpen(true); setMobileSheetState("expanded"); }}
+              onEarlier={() => searchAround("earlier")} onLater={() => searchAround("later")}
+              notice={<DisruptionBox journey={journey} onSearchFrom={searchFrom} />}
+              actions={<div className="jr-actions">
+                {!storedAt && journeyEndpoints && <JourneyWatch journey={journey} onUpdate={next=>{const updated={...next,id:journey.id};setJourney(updated);setJourneyOptions(current=>current.map(item=>item.id===journey.id?updated:item));}}
+                  request={{from:journeyEndpoints.start,to:journeyEndpoints.target,maxTransfers:maxChanges,minTransferMinutes:transferMinutes,categories:plannerCategories,wheelchair:wheelchairRouting,bike:bikeRequired}} />}
+                <JourneyExport key={journey.id} journey={journey}/>
+              </div>} />
             <details className="journey-secondary-info"><summary>Reiseinformationen</summary><p>{journey.sourceLabel}{journey.updatedAt ? ` · Stand ${new Date(journey.updatedAt).toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit", timeZone:"Europe/Berlin" })}` : ""}</p>{journey.transitLegs.map((leg,index) => <div key={index}><b>{leg.name}</b>{leg.operator && <p>{leg.operator}</p>}<p>{leg.realtime ? "Echtzeit für diesen Fahrtabschnitt verfügbar" : "Fahrplandaten für diesen Fahrtabschnitt"}</p>{leg.wheelchairAccessible && <p>Barrierefreiheit: {leg.wheelchairAccessible === "ACCESSIBLE" ? "als zugänglich gemeldet" : "Angabe des Verkehrsunternehmens: " + leg.wheelchairAccessible}</p>}</div>)}</details>
             {journey.warnings.length > 0 && <div className="journey-source-warnings">{journey.warnings.map((warning, index) => <p key={`${warning}-${index}`}>{warning}</p>)}</div>}
           </div>
@@ -1413,7 +1363,6 @@ export default function Home() {
           <LiveTripInspector trip={selectedLiveTrip} stationName={selected?.name} onRoute={handleRadarRoute} onShowRoute={()=>{if(stationTrip?.points.length){setTrackedTripId(null);setTrackedRadarAnchor(null);mapRef.current?.fitBounds(stationTrip.points,{paddingTopLeft:[30,30],paddingBottomRight:[30,desktopWorkspace?30:Math.min(window.innerHeight*.55,500)],maxZoom:12,animate:!prefersReducedMotion()});setMobileSheetState("half");}}} controls={tripControls} mobileState={mobileSheetState} onMobileState={setMobileSheetState} onClose={resetMap} tracked={trackedTripId===selectedLiveTrip.tripId} onTrack={() => {const next=trackedTripId===selectedLiveTrip.tripId?null:selectedLiveTrip.tripId;setTrackedTripId(next);if(next){setTrackedRadarAnchor(null);setMobileSheetState("half");}}} radarUpdatedAt={liveUpdatedAt} radarStatus={liveState} inRadar={liveVisible && stationLiveTrips.some(candidate=>candidate.tripId===selectedLiveTrip.tripId)}/>
         )}
 
-        {!boardOnly && <details className="map-legend"><summary>Fahrgastaufkommen</summary><PassengerLegend /></details>}
         {primaryPanelOpen && mobileSheetState === "closed" && <button type="button" className="mobile-sheet-restore" onClick={() => setMobileSheetState("expanded")}><span><b>{mobileSheetTitle}</b><small>{mobileSheetSummary}</small></span><strong>Öffnen ↑</strong></button>}
 
       </section>

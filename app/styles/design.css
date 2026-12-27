@@ -16,15 +16,8 @@ html:root:root body :is(.realtime-time,.realtime-time *,.journey-time-range,.boa
 html:root:root body :is(.plan-button,.planner-day-actions button,.planner-now,.planner-time-mode,.planner-date-trigger,.route-search-pair,.board-state button,.filter-drawer select,.planner-types button,.topbar>.station-search,.round-button,.mobile-map-view-button,.live-map-toolbar,.compact-toolbar,.map-legend) {
   border-radius:var(--radius-control); box-shadow:none;
 }
-html:root:root body .plan-button { min-height:50px; border:0; background:var(--action-fill); color:#fff; font-size:1.0625rem; font-weight:600; }
+html:root:root body .plan-button { min-height:50px; border:0; background:var(--action-fill); color:var(--on-action); font-size:1.0625rem; font-weight:600; }
 html:root:root body .plan-button:hover:not(:disabled) { filter:brightness(1.1); }
-
-/* Brand: a short line with two stops, drawn in CSS. */
-html:root:root body .brand { gap:10px; padding:0; border:0; background:transparent; box-shadow:none; }
-html:root:root body .brand-mark { position:relative; display:block; width:32px; height:32px; overflow:hidden; border-radius:var(--radius-control); background:var(--action-fill); color:transparent; font-size:0; box-shadow:none; }
-html:root:root body .brand-mark::before { content:""; position:absolute; left:8px; right:8px; top:15px; height:2px; background:#fff; }
-html:root:root body .brand-mark::after { content:""; position:absolute; top:11px; left:5px; width:4px; height:4px; border:3px solid #fff; border-radius:50%; background:var(--action-fill); box-shadow:12px 0 0 -3px var(--action-fill),12px 0 0 0 #fff; }
-html:root:root body .brand-name { font-size:1.125rem; font-weight:700; letter-spacing:0; color:var(--ink); }
 
 /* Header */
 html:root:root body .topbar { border-bottom:1px solid var(--line-subtle); background:var(--paper); box-shadow:none; }
@@ -57,9 +50,6 @@ html:root:root body .planner-footer { border-top:1px solid var(--line-subtle); b
 /* Panel headers and tabs */
 html:root:root body :is(.panel-tools,.planner-panel-header) { background:var(--paper); }
 html:root:root body .planner-panel-header h1 { font-size:calc(1.375rem * var(--panel-scale,1)); font-weight:700; }
-html:root:root body .journey-desktop-identity>b { font-family:var(--font-figures); font-size:2rem; }
-html:root:root body .journey-mobile-overview .journey-time-range { font-size:1.125rem; }
-
 /* Station dots belong to the map, not on top of it. */
 html:root:root body .live-cluster { background:var(--action-fill); box-shadow:var(--shadow-floating); }
 
@@ -71,8 +61,7 @@ html:root:root body .planner-recent button { display:block; width:100%; min-heig
 /* Disruption and watch controls in the journey inspector */
 html:root:root body .journey-disruption-box { margin:12px 0; padding:12px; border-left:4px solid var(--danger); background:var(--elevated-soft); }
 html:root:root body .journey-disruption-box p { margin:0 0 8px; font-weight:600; }
-html:root:root body .journey-disruption-box button, html:root:root body .journey-watch button { min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--paper); color:var(--action); font-weight:600; }
-html:root:root body .journey-watch { padding:8px 0; }
+html:root:root body .journey-disruption-box button { min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--paper); color:var(--action); font-weight:600; }
 html:root:root body .journey-watch :is(small,ul) { display:block; margin:6px 0 0; color:var(--muted); }
 html:root:root body .journey-watch ul { padding-left:18px; color:var(--warning); font-weight:600; }
 html:root:root body .journey-stored-note { margin:12px 0; padding:10px 12px; border-left:4px solid var(--warning); background:var(--elevated-soft); }
@@ -105,7 +94,6 @@ html:root:root body .journey-stored-note { margin:12px 0; padding:10px 12px; bor
   html:root:root body .app-shell .mobile-navigation::before, html:root:root body .app-shell .mobile-navigation::after { display:none; }
   html:root:root body .app-shell .mobile-navigation>button { background:transparent; box-shadow:none; color:var(--muted); font-weight:500; }
   html:root:root body .app-shell .mobile-navigation>button.active { color:var(--action); font-weight:700; }
-  html:root:root body .topbar { border:0; background:transparent; }
   html:root:root body .app-shell .mobile-sheet-panel { border:0; border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; background:var(--paper); box-shadow:var(--shadow-sheet); }
   html:root:root body .app-shell .mobile-sheet-panel>:is(.panel-tools,.planner-panel-header) { background:var(--paper); }
   html:root:root body .brand { display:grid; place-items:center; }
@@ -122,34 +110,12 @@ html:root:root body .journey-stored-note { margin:12px 0; padding:10px 12px; bor
 @media (max-width:699px) {
   html:root:root body .app-shell .mobile-sheet-panel { left:0; right:0; width:100%; max-width:none; margin:0; }
 }
-@media (max-width:1023px) {
-  html:root:root body .app-shell .topbar { border:0; background:transparent; box-shadow:none; }
-}
 html:root:root body .app-shell .brand { border:0; background:transparent; box-shadow:none; }
 
-/* Departure rows: line, destination, time. Fixed columns so every row aligns. */
-html:root:root body .app-shell .board-row-summary { display:grid; grid-template-columns:4px 64px minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:12px; row-gap:0; align-items:center; min-height:64px; padding:10px 16px 10px 0; }
-html:root:root body .app-shell .board-row-summary .row-status { grid-area:1/1/3/2; align-self:stretch; height:auto; width:4px; margin:0; }
-html:root:root body .app-shell .board-row-summary .board-service { grid-area:1/2/3/3; flex-direction:column!important; align-items:flex-start!important; justify-content:center; gap:2px!important; }
-html:root:root body .app-shell .board-row-summary .board-service>b { font:500 .8125rem var(--font-figures); color:var(--muted); }
-html:root:root body .app-shell .board-row-summary .board-destination { grid-area:1/3/3/4; align-self:center; text-align:left; }
-html:root:root body .app-shell .board-row-summary .board-destination b { font-size:1rem; font-weight:600; }
-html:root:root body .app-shell .board-row-summary .board-time { grid-area:1/4/2/5; justify-self:end; text-align:right; }
-html:root:root body .app-shell .board-row-summary .board-platform { grid-area:2/4/3/5; justify-self:end; font-size:.8125rem; color:var(--muted); }
 html:root:root body .service-logo { border-radius:4px; }
 
 /* Chrome that older layers pin with !important. */
 html:root:root body .app-shell .brand { background:transparent!important; border:0!important; box-shadow:none!important; }
-@media (max-width:1023px) {
-  html:root:root body .app-shell .topbar { background:transparent!important; border:0!important; box-shadow:none!important; }
-  html:root:root body .app-shell .topbar>.station-search { background:var(--paper)!important; border:1px solid var(--line-subtle)!important; box-shadow:var(--shadow-floating)!important; }
-}
-
-/* Journey summary: departure and arrival side by side, delays underneath. */
-html:root:root body .journey-mobile-overview .journey-time-range { display:flex; align-items:flex-start; gap:16px; font-size:1.25rem; }
-html:root:root body .journey-mobile-overview .journey-time-range>span:not(.journey-time-range__arrow) { display:flex; flex-wrap:wrap; max-width:42%; column-gap:6px; }
-html:root:root body .journey-mobile-overview .journey-time-range__arrow { color:var(--muted); font-size:1.25rem; }
-html:root:root body .journey-mobile-overview { align-items:start; }
 @media (max-width:1023px) {
   html:root:root body .app-shell .mobile-navigation { left:0!important; right:0!important; bottom:0; width:100%!important; max-width:none!important; transform:none!important; border-radius:0; }
 }
@@ -158,3 +124,246 @@ html:root:root body .journey-mobile-overview { align-items:start; }
 @media (min-width:1024px) {
   html:root:root body .app-shell.desktop-workspace.has-primary-panel .desktop-panel-resizer { right:calc(var(--workspace-right,382px) - 9px); background:transparent; box-shadow:none; }
 }
+
+
+/* ------------------------------------------------------------------
+   Header: the yellow of a printed departure poster. */
+html:root:root body .app-shell .topbar { border:0!important; background:var(--signal)!important; box-shadow:none!important; color:var(--on-signal); }
+html[data-theme="dark"]:root:root body .app-shell .topbar { border-bottom:1px solid var(--line-subtle)!important; background:var(--paper)!important; color:var(--ink); }
+html:root:root body .app-shell .brand { display:flex; align-items:center; gap:10px; width:auto; padding:0; color:inherit; }
+html:root:root body .brand-mark { display:block; flex:none; }
+html:root:root body .app-shell .brand-name { display:block; font-size:1.1875rem; font-weight:700; color:inherit; }
+html:root:root body .app-shell .topbar :is(.round-button,.mobile-map-view-button) { width:44px; min-width:44px; height:44px; padding:0; justify-content:center; border:0!important; border-radius:var(--radius-control)!important; background:transparent!important; box-shadow:none!important; color:inherit; }
+html:root:root body .app-shell .topbar :is(.round-button,.mobile-map-view-button):hover { background:#0000001a!important; }
+html:root:root body .app-shell .topbar>.station-search { border:0!important; border-radius:var(--radius-control)!important; background:var(--paper)!important; box-shadow:none!important; color:var(--ink); }
+html[data-theme="dark"]:root:root body .app-shell .topbar>.station-search { background:var(--elevated-soft)!important; }
+html:root:root body .app-shell .topbar .view-button-label { display:none; }
+@media (min-width:1024px) {
+  html:root:root body .app-shell .topbar .mobile-map-view-button { display:none!important; }
+  html:root:root body .app-shell .desktop-navigation>button, html:root:root body .app-shell .navigation-more>summary { color:inherit; font-weight:500; }
+  html:root:root body .app-shell .desktop-navigation>button.active { color:inherit; font-weight:700; box-shadow:inset 0 -4px 0 currentColor; }
+  html[data-theme="dark"]:root:root body .app-shell .desktop-navigation>button.active { box-shadow:inset 0 -4px 0 var(--signal); }
+}
+
+/* Map controls: square, bordered, no floating look. */
+html:root:root body .app-shell :is(.compact-toolbar,.live-map-toolbar,.leaflet-bar,.mobile-search-dock .station-search,.station-radar-scope) { border:1px solid var(--line)!important; border-radius:var(--radius-control)!important; background:var(--paper)!important; box-shadow:none!important; }
+html:root:root body .app-shell .compact-toolbar>button { min-height:40px; border:0; border-radius:0; background:transparent; }
+html:root:root body .app-shell .compact-toolbar>button+button { border-left:1px solid var(--line-subtle); }
+html:root:root body .app-shell .leaflet-bar a { border-radius:0!important; background:var(--paper); color:var(--ink); }
+html:root:root body .app-shell .map-filter-section .passenger-legend { position:static; display:flex; flex-wrap:wrap; gap:6px 16px; padding:0; border:0; background:transparent; box-shadow:none; }
+
+/* Phone: the sheet meets the header, the tab bar marks the current view in yellow. */
+@media (max-width:1023px) {
+  html:root:root body .app-shell .mobile-sheet-panel { border-top:1px solid var(--line)!important; border-radius:0!important; box-shadow:none!important; }
+  html:root:root body .app-shell .mobile-navigation>button { border-radius:0; box-shadow:none; }
+  html:root:root body .app-shell .mobile-navigation>button.active { color:var(--ink); box-shadow:inset 0 4px 0 var(--signal); }
+}
+
+/* Text buttons are ink and underlined; colour alone never marks a link. */
+html:root:root body :is(.planner-day-actions button,.planner-now,.planner-origin-location,.settings-link,.jr-change,.jr-actions button,.jr-actions summary) { color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
+
+/* ------------------------------------------------------------------
+   Connections */
+.jr { color:var(--ink); }
+.jr button { font-family:inherit; color:inherit; }
+.jr-head { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px; align-items:start; padding:16px 16px 12px; }
+.jr-head h1 { margin:0; font-size:1.375rem; line-height:1.2; overflow-wrap:anywhere; }
+.jr-head p { grid-row:2; margin:4px 0 0; color:var(--muted); }
+.jr-change { grid-area:1/2; min-height:44px; margin:-10px 0 0; padding:0; border:0; background:none; }
+.jr-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 16px; border-block:1px solid var(--line-subtle); background:var(--soft); }
+.jr-tools button { min-height:44px; padding:0; border:0; background:none; font-weight:600; }
+.jr-tools select { min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--ink); font-weight:600; text-align:center; }
+.jr-list,.jr-stops { margin:0; padding:0; list-style:none; }
+.jr-item { border-bottom:1px solid var(--line-subtle); }
+.jr-item.selected { border-bottom-color:var(--line); }
+.jr-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; width:100%; padding:14px 16px; border:0; background:none; text-align:left; }
+.jr-row:hover { background:var(--soft); }
+.jr-item.selected .jr-row { cursor:default; }
+.jr-item.selected .jr-row:hover { background:none; }
+.jr-row .journey-time-range { display:flex; align-items:baseline; gap:6px; font-size:1.375rem; font-weight:700; line-height:1.1; white-space:nowrap; }
+.jr-row .journey-time-range :is(del,.realtime-time__delta) { display:none; }
+.jr-row .journey-time-range .realtime-time { font-size:inherit; }
+.jr-row .journey-time-range__arrow { font-size:0; }
+.jr-row .journey-time-range__arrow::before { content:"–"; font-size:1.25rem; font-weight:500; color:var(--muted); }
+.jr-facts { display:grid; justify-items:end; font-size:.875rem; line-height:1.3; }
+.jr-facts span:first-child { font-weight:600; }
+.jr-facts span+span { color:var(--muted); }
+.jr-strip { grid-column:1/-1; display:flex; gap:3px; min-width:0; }
+.jr-strip span { flex:1 1 auto; min-width:30px; padding:3px 6px; overflow:hidden; font:600 .8125rem/1.3 var(--font-figures); white-space:nowrap; }
+.jr-strip span:first-child { border-radius:3px 0 0 3px; }
+.jr-strip span:last-child { border-radius:0 3px 3px 0; }
+.jr-strip span:only-child { border-radius:3px; }
+.jr-strip span[data-cancelled] { text-decoration:line-through; opacity:.6; }
+.jr-status { font-size:.875rem; color:var(--muted); }
+.jr-status[data-tone="ok"] { color:var(--success); }
+.jr-status[data-tone="warning"] { color:var(--warning); font-weight:600; }
+.jr-status[data-tone="danger"] { color:var(--danger); font-weight:700; }
+.jr-row>.realtime-platform { justify-self:end; font-size:.875rem; }
+
+.jr-detail { padding:4px 16px 16px; }
+.jr-stop { display:grid; grid-template-columns:64px 12px minmax(0,1fr) auto; column-gap:10px; align-items:start; position:relative; min-height:34px; font-size:.9375rem; }
+.jr-stop>b { font-weight:500; overflow-wrap:anywhere; }
+.jr-stop-end>b { font-size:1.0625rem; font-weight:700; line-height:1.3; }
+.jr-stop>i { position:relative; justify-self:center; z-index:1; width:8px; height:8px; margin-top:7px; border:2px solid var(--line-color); border-radius:50%; background:var(--paper); }
+.jr-stop-end>i { width:14px; height:14px; margin-top:4px; border-width:3px; }
+.jr-stop:not(:last-child)::before { content:""; position:absolute; top:10px; bottom:-10px; left:77px; width:6px; background:var(--line-color); }
+.jr-stop .realtime-time { display:grid; grid-template-columns:auto; justify-items:start; font-size:.9375rem; line-height:1.3; }
+.jr-stop-end .realtime-time { font-size:1.0625rem; font-weight:700; }
+.jr-stop .realtime-time__pair { display:flex; flex-direction:column-reverse; align-items:flex-start; gap:0; }
+.jr-stop .realtime-time__pair del { font-size:.8125rem; font-weight:500; }
+.jr-stop .realtime-time__delta { font-size:.8125rem; }
+.jr-stop .realtime-platform { font-size:.875rem; font-weight:600; line-height:1.6; white-space:nowrap; }
+.jr-train { grid-column:3/-1; padding:8px 0 16px; }
+.jr-train p { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; }
+.jr-train strong,.jr-alert { color:var(--danger); }
+.jr-line { padding:2px 7px; border-radius:3px; font:600 .875rem/1.35 var(--font-figures); }
+.jr-train-meta { color:var(--muted); font-size:.875rem; }
+.jr-train-meta button { display:inline-flex; align-items:center; gap:2px; min-height:44px; padding:0; border:0; background:none; font-size:inherit; font-weight:600; }
+.jr-train-meta button svg { transition:transform var(--motion-fast); }
+.jr-train-meta button[aria-expanded="true"] svg { transform:rotate(180deg); }
+.jr-train-meta>span { padding-block:10px; }
+.jr-transfer { display:grid; margin:4px 0 14px 74px; padding:10px 12px; background:var(--soft); }
+.jr-transfer span { font-size:.875rem; color:var(--muted); }
+.jr-transfer[data-level="tight"] b { color:var(--warning); }
+.jr-transfer[data-level="missed"] b { color:var(--danger); }
+.jr-note { margin:8px 0 0; color:var(--muted); font-size:.875rem; }
+.jr-more { width:100%; min-height:52px; border:0; border-bottom:1px solid var(--line-subtle); background:none; font-weight:600; }
+.jr-actions { margin-top:12px; border-top:1px solid var(--line-subtle); }
+.jr-actions .journey-watch button { min-height:44px; padding:0; border:0; background:none; }
+html:root:root body .jr-actions .journey-export { margin:0; border:0; }
+html:root:root body .journey-card .panel-body { padding:0; }
+html:root:root body .journey-card .panel-body>:is(.journey-secondary-info,.journey-source-warnings,.journey-stored-note) { margin:12px 16px; }
+
+/* ------------------------------------------------------------------
+   Departures, in the column order of the station poster: time, train, destination, platform. */
+html:root:root body .app-shell .board-table-head { display:grid; grid-template-columns:5.6rem 62px minmax(0,1fr) 48px; column-gap:10px; padding:8px 16px; border:0; border-bottom:1px solid var(--ink); background:transparent; color:var(--muted); font-size:.8125rem; font-weight:500; text-transform:none; letter-spacing:0; }
+html:root:root body .app-shell .board-table-head span { display:block; text-align:left; }
+html:root:root body .app-shell .board-table-head span:last-child { text-align:right; }
+html:root:root body .app-shell .board-row { margin:0; padding:0; border:0; border-bottom:1px solid var(--line-subtle); border-radius:0; background:transparent; box-shadow:none; }
+html:root:root body .app-shell .board-row::before { display:none; }
+html:root:root body .app-shell .board-row-summary { display:grid; grid-template-columns:5.6rem 62px minmax(0,1fr) 48px; grid-template-rows:auto; column-gap:10px; align-items:center; min-height:58px; padding:8px 16px; border:0; background:transparent; }
+html:root:root body .app-shell .board-row-summary:hover { background:var(--soft); }
+html:root:root body .app-shell .board-row-summary .board-time { grid-area:1/1; justify-self:start; text-align:left; }
+html:root:root body .app-shell .board-row-summary .board-service { grid-area:1/2; display:flex; flex-direction:column!important; align-items:flex-start!important; gap:1px!important; }
+html:root:root body .app-shell .board-row-summary .board-destination { grid-area:1/3; align-self:center; text-align:left; }
+html:root:root body .app-shell .board-row-summary .board-platform { grid-area:1/4; justify-self:end; color:var(--ink); font-size:1.1875rem; font-weight:700; }
+html:root:root body .app-shell .board-row-summary .board-service>b { color:var(--muted); font:500 .8125rem var(--font-figures); }
+html:root:root body .app-shell .board-row-summary .board-destination b { font-size:1rem; font-weight:600; }
+html:root:root body .app-shell .board-time .realtime-time { display:grid; grid-template-columns:auto auto; justify-content:start; align-items:baseline; column-gap:5px; }
+html:root:root body .app-shell .board-time .realtime-time__pair { display:contents; }
+html:root:root body .app-shell .board-time .realtime-time__actual, html:root:root body .app-shell .board-time .realtime-time__status { grid-area:1/1/2/3; font-size:1.1875rem; font-weight:700; }
+html:root:root body .app-shell .board-time .realtime-time__status { font-size:1rem; }
+html:root:root body .app-shell .board-time :is(del,.realtime-time__delta) { grid-row:2; margin:0; font-size:.75rem; white-space:nowrap; }
+/* On time is the normal case and stays quiet. */
+html:root:root body .app-shell :is(.board-time,.jr-row,.jr-stop) .realtime-time[data-tone="on-time"] :is(.realtime-time__actual,.realtime-time__delta) { color:var(--ink); }
+html:root:root body .station-card .board-data-details { margin:0; padding:12px 16px; }
+
+/* ------------------------------------------------------------------
+   Shared 16px gutter and single dividers for every panel. */
+html:root:root body .app-shell .brand-mark { width:32px; height:32px; border-radius:0; background:none; box-shadow:none; }
+html:root:root body .app-shell :is(.station-card,.journey-card)>.panel-body { padding-inline:0!important; padding-top:0!important; }
+html:root:root body .app-shell .station-card>.station-sheet-header { margin:0!important; padding:8px 0 0!important; border:0!important; }
+html:root:root body .app-shell .station-sheet-header :is(.panel-drag-label,.mobile-sheet-summary) { padding-left:16px; color:var(--ink); }
+html:root:root body .app-shell .station-sheet-header .station-section-tabs { gap:20px!important; padding:0 16px!important; }
+html:root:root body .app-shell .station-section-tabs button { flex:0 0 auto; font-size:.9375rem; }
+html:root:root body .app-shell .station-section-tabs button::after { display:none; }
+html:root:root body .app-shell .station-section-tabs button.active { border:0; box-shadow:inset 0 -3px 0 var(--action); }
+html:root:root body .app-shell .station-card .live-board { margin:0; padding:0; border:0; }
+html:root:root body .app-shell .board-primary-bar { padding:4px 16px!important; border:0; background:var(--soft); }
+html:root:root body .app-shell .board-mode-tabs button.active { box-shadow:none; font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+html:root:root body .app-shell .station-card :is(.station-lines,.station-info,.station-disruptions) { padding-inline:16px; }
+html:root:root body .app-shell .board-row-summary::after { display:none; }
+html:root:root body .app-shell .board-row-detail { padding:4px 16px 16px; }
+html:root:root body .app-shell .board-platform :is(.realtime-platform,.realtime-platform *) { font-size:inherit; font-weight:inherit; color:inherit; }
+html:root:root body .app-shell .board-platform .realtime-platform[data-changed] { color:var(--danger); font-size:1rem; }
+html:root:root body .app-shell :is(.board-time,.jr-row,.jr-stop) .realtime-time[data-tone="success"]:not(.realtime-time--early) :is(.realtime-time__actual,.realtime-time__delta) { color:var(--ink); }
+
+/* Connection header: route and close button share one line. */
+html:root:root body .jr-row .journey-time-range { justify-content:flex-start; margin:0; }
+html:root:root body .jr-stop .realtime-time { justify-self:start; margin:0; text-align:left; }
+html:root:root body .jr-stop .realtime-time__pair { margin:0; }
+html:root:root body .jr-head { grid-template-columns:minmax(0,1fr) auto; }
+html:root:root body .jr-head h1 { grid-column:1/-1; padding-right:44px; }
+html:root:root body .jr-head p { grid-area:2/1; align-self:center; }
+html:root:root body .jr-change { grid-area:2/2; margin:0; }
+html:root:root body .jr-head { padding-bottom:4px; }
+html:root:root body .app-shell .journey-card>.panel-tools { margin:0; padding:8px 8px 0 16px; border:0; }
+html:root:root body .app-shell .journey-card .panel-drag-label { font-size:1.25rem; font-weight:700; color:var(--ink); }
+html:root:root body .app-shell .journey-card .panel-drag-label i { display:none; }
+@media (max-width:1023px) {
+  html:root:root body .app-shell { --sheet-limit:calc(min(100dvh,var(--viewport-height,100dvh)) - var(--app-header) - var(--bottom-navigation)); }
+  html:root:root body .app-shell .mobile-sheet-panel { border-inline:0!important; padding-inline:0!important; }
+  html:root:root body .app-shell .planner-panel>:is(.planner-panel-header,.panel-body,.planner-footer) { padding-inline:16px; margin-inline:0; }
+  html:root:root body .app-shell:not([data-primary-panel="station"]) .brand-name { display:block!important; }
+  html:root:root body .app-shell:is([data-primary-panel="planner"],[data-primary-panel="journey"]) .mobile-map-view-button { display:none!important; }
+}
+
+/* Planner: departure or arrival is a plain choice, not a switch with a floating thumb. */
+html:root:root body .app-shell .planner-time-mode { display:flex; gap:20px; padding:0; border:0; border-radius:0; background:transparent; }
+html:root:root body .app-shell .planner-time-mode::before { display:none; }
+html:root:root body .app-shell .planner-time-mode button { flex:0 0 auto; padding:0; border-radius:0; color:var(--muted); font-size:1rem; }
+html:root:root body .app-shell .planner-time-mode button.active { background:transparent; box-shadow:inset 0 -3px 0 var(--action); color:var(--ink); font-weight:700; }
+html:root:root body .app-shell .swap-button { border:0; border-radius:0; background:transparent; box-shadow:none; }
+html:root:root body .app-shell .planner-time-mode button { width:auto; min-width:0; }
+html:root:root body .app-shell .journey-card { padding:0; }
+html:root:root body .app-shell .journey-card .mobile-sheet-summary { padding-left:4px; }
+/* The open connection shows its itinerary right below, so the row drops what would repeat. */
+.jr-item.selected { box-shadow:inset 4px 0 0 var(--signal); }
+html:root:root body .jr-item.selected .jr-row { box-shadow:none; padding-bottom:8px; }
+html:root:root body .jr-item.selected .jr-row :is(.jr-strip,.realtime-platform) { display:none; }
+html:root:root body .jr-stop .realtime-time__delta { display:none; }
+html:root:root body .jr-head h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+html:root:root body .jr-head { padding-block:0; }
+html:root:root body .jr-head :is(p,.jr-change) { grid-row:1; }
+html:root:root body .app-shell .board-primary-bar { padding-block:0!important; }
+html:root:root body .app-shell .journey-card>.panel-tools { width:auto; min-width:0; margin:0!important; }
+html:root:root body .app-shell .mobile-sheet-panel>* { max-width:100%; }
+html:root:root body .app-shell .board-platform-label { display:none; }
+@media (max-width:1023px) {
+  /* Small screens drop the column titles so one more departure fits; the platform names itself. */
+  html:root:root body .app-shell .board-table-head { display:none; }
+  html:root:root body .app-shell .board-row-summary { grid-template-columns:5.6rem 50px minmax(0,1fr) auto; column-gap:8px; }
+  html:root:root body .app-shell .board-row-summary .board-platform { display:grid; justify-items:end; line-height:1.15; }
+  html:root:root body .app-shell .board-platform-label { display:block; color:var(--muted); font-size:.75rem; font-weight:500; }
+  html:root:root body .app-shell .board-time :is(del,.realtime-time__delta) { font-size:.6875rem; }
+  html:root:root body .app-shell .station-card>.station-sheet-header { padding-top:0!important; }
+  html:root:root body .app-shell .board-primary-bar, html:root:root body .app-shell .board-primary-bar button { min-height:40px!important; height:40px; }
+}
+
+/* ------------------------------------------------------------------
+   Secondary screens: lists and rules instead of rounded boxes. */
+html:root:root body :is(.settings-dialog,.map-menu-popover,.install-page,.release-page,.stats-panel) :is(button,input:not([type="checkbox"]),select,a,article,section,.settings-tabs,.radar-direction-control,.profile-avatar) { border-radius:var(--radius-control)!important; box-shadow:none!important; }
+html:root:root body :is(.settings-dialog,.map-menu-popover.detached) { border:1px solid var(--line)!important; border-radius:var(--radius-control)!important; background:var(--paper)!important; }
+html:root:root body .settings-dialog .settings-heading .round-button, html:root:root body .map-menu-popover :is(.map-filter-close,.map-menu-dismiss button) { border:0!important; background:transparent!important; }
+html:root:root body .settings-dialog .settings-tabs { border:0!important; border-bottom:1px solid var(--line-subtle)!important; border-radius:0!important; background:transparent!important; }
+html:root:root body .settings-dialog .settings-tab-indicator { display:none!important; }
+html:root:root body .settings-dialog .settings-tabs button { background:transparent!important; border-radius:0!important; }
+html:root:root body .settings-dialog .settings-tabs button.active { box-shadow:inset 0 -3px 0 var(--action)!important; font-weight:700; }
+html:root:root body .settings-dialog :is(input:not([type="checkbox"]),select) { border:1px solid var(--line)!important; background:var(--paper)!important; }
+html:root:root body .settings-dialog .settings-section-heading h3 svg { display:none; }
+html:root:root body .settings-dialog h3 { font-weight:700; }
+html:root:root body .map-filter-master { display:flex!important; align-items:center; justify-content:space-between; gap:12px; text-align:left; }
+html:root:root body .map-filter-master>span { display:grid; justify-items:start; text-align:left; }
+html:root:root body .radar-direction-control { gap:0; padding:0!important; border:1px solid var(--line)!important; background:transparent!important; }
+html:root:root body .radar-direction-control button { border:0!important; border-radius:0!important; background:transparent!important; }
+html:root:root body .radar-direction-control button[aria-pressed="true"] { background:var(--action-fill)!important; color:var(--on-action)!important; }
+html:root:root body .simple-more-list button :is(span,small,b) { text-align:left!important; justify-items:start; }
+html:root:root body .stats-panel>.panel-tools { padding-left:16px; }
+
+html:root:root body :is(.install-page,.release-page) { background:var(--paper)!important; color:var(--ink)!important; }
+html:root:root body :is(.install-page,.release-page) :is(h1,h2,h3,b,strong,p,span,a,summary,small,button) { color:inherit!important; }
+html:root:root body :is(.install-page,.release-page) :is(p,small) { color:var(--muted)!important; }
+html:root:root body .install-page .install-card { border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; }
+html:root:root body .install-page :is(.install-status,.install-update-panel,.install-steps) { border:0!important; border-radius:0!important; border-left:4px solid var(--signal)!important; background:var(--soft)!important; }
+html:root:root body .install-page a:not(.install-primary) { text-underline-offset:4px; }
+html:root:root body .install-page .install-primary { background:var(--action-fill)!important; color:var(--on-action)!important; }
+html:root:root body .release-page .release-mark, html:root:root body .release-page :is(.release-kicker,.release-tags,.release-entry-rail,.release-preview,.release-version-meta) { display:none!important; }
+html:root:root body .release-page .release-timeline::before { display:none!important; }
+html:root:root body .release-page .release-entry { display:block!important; padding:0 0 28px!important; }
+html:root:root body .release-page .release-entry-title { display:block; padding-top:16px; border-top:3px solid var(--signal); }
+html:root:root body .release-page .release-changes { display:block; }
+html:root:root body .release-page .release-changes article { padding:12px 0!important; border:0!important; border-bottom:1px solid var(--line-subtle)!important; border-radius:0!important; background:none!important; }
+html:root:root body .release-page .release-changes article>span:first-child { display:none!important; }
+html:root:root body .app-shell .map-menu-popover .map-filter-master { flex-direction:row!important; flex-wrap:nowrap; }
+html:root:root body .app-shell .map-menu-popover .map-filter-master>span { flex:1 1 auto; width:auto; }
+html:root:root body .install-page .brand-mark { box-shadow:none; border-radius:0; background:none; }

@@ -11,8 +11,6 @@ const destinations: { view: DesktopView; label: string; icon: IconName }[] = [
   { view:"departures", label:"Abfahrten", icon:"clock" },
 ];
 
-const mobileDestinations = [destinations[1], destinations[0], destinations[2]];
-
 export function DesktopNavigation({ value, onChange, language="de" }: { value: DesktopView; onChange: (view: DesktopView) => void;language?:"de"|"en" }) {
   return <nav className="desktop-navigation" aria-label="Hauptnavigation">
     {destinations.map(({ view, label, icon }) =>
@@ -24,13 +22,13 @@ export function DesktopNavigation({ value, onChange, language="de" }: { value: D
 
 export function MobileNavigation({ value, onChange, onMore, moreOpen, language="de" }: { value: DesktopView; onChange: (view: DesktopView) => void; onMore: () => void; moreOpen: boolean;language?:"de"|"en" }) {
   const secondaryActive = moreOpen || value === "stats" || value === "settings";
-  const selectedIndex = secondaryActive ? 3 : Math.max(0,mobileDestinations.findIndex(item => item.view === value));
+  const selectedIndex = secondaryActive ? 3 : Math.max(0,destinations.findIndex(item => item.view === value));
   return <nav className="mobile-navigation" aria-label={language==="en"?"Main navigation":"Mobile Hauptnavigation"} style={{ "--mobile-nav-index":selectedIndex, "--mobile-nav-offset":`${selectedIndex*100}%` } as CSSProperties}>
-    {mobileDestinations.map(({ view, label, icon }) => {
+    {destinations.map(({ view, label, icon }) => {
       const active=!moreOpen && value===view;
-      const displayLabel=language==="en"?({connections:"Plan",map:"Map",departures:"Departures"} as Record<string,string>)[view]:(view==="connections"?"Planen":label);
+      const displayLabel=language==="en"?({connections:"Plan",map:"Map",departures:"Departures"} as Record<string,string>)[view]:(view==="connections"?"Reise":label);
       return <button key={view} type="button" className={active ? "active" : ""} aria-current={active ? "page" : undefined} aria-label={displayLabel} onClick={() => onChange(view)}>
-        <span className="mobile-nav-icon">{view==="connections"?<span className="mobile-nav-route-asset" aria-hidden="true"/>:<UiIcon name={icon} />}</span><span className="mobile-nav-label">{displayLabel}</span>
+        <span className="mobile-nav-icon"><UiIcon name={icon} /></span><span className="mobile-nav-label">{displayLabel}</span>
       </button>;
     })}
     <button type="button" onClick={onMore} className={secondaryActive ? "active" : ""} aria-current={!moreOpen && secondaryActive ? "page" : undefined} aria-expanded={moreOpen} aria-controls="more-menu">

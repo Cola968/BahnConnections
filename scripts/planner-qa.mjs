@@ -213,10 +213,14 @@ try {
   const checks=[];
   await setViewport(390,844);
   await command('Page.navigate',{url:new URL('/',url).href});
-  await waitFor(`Boolean(document.querySelector('.mobile-navigation button:nth-of-type(2)'))`,'Navigation missing');
+  await waitFor(`Boolean(document.querySelector('.mobile-navigation button:nth-of-type(1)'))`,'Navigation missing');
   await waitFor(`document.querySelector('.app-shell')?.dataset.preferencesReady==='true'`,'Hydration missing');
   await pause(800);
+  await waitFor(`Boolean(document.querySelector('.planner-panel'))`,'App must start on the planner');
+  // Back only closes a panel that was opened from another view; the start view is home.
   await tap('.mobile-navigation button:nth-of-type(2)');
+  await pause(300);
+  await tap('.mobile-navigation button:nth-of-type(1)');
   await waitFor(`Boolean(document.querySelector('.plan-button'))`,'Planner missing');
   async function inspect(label) {
     const metrics=await evaluate(`(() => {
@@ -339,7 +343,7 @@ try {
     if(await evaluate(`Boolean(document.querySelector('.journey-card'))`))throw new Error('Stale result after arrival mode edit');
     await evaluate(`history.back()`);
     await waitFor(`!document.querySelector('.planner-panel')`,'Browser Back did not close panel');
-    await tap('.mobile-navigation button:nth-of-type(2)');
+    await tap('.mobile-navigation button:nth-of-type(1)');
     await waitFor(`Boolean(document.querySelector('.planner-panel'))`,'Planner not reopened');
     await tap('.plan-button');
     await tap('.planner-header-actions>button:last-child');
@@ -349,16 +353,11 @@ try {
     await setViewport(1024,768);
     await tap('.desktop-navigation button:first-child');
     await waitFor(`Boolean(document.querySelector('.planner-panel'))`,'Desktop planner missing');
-    await tap('.planner-text-size summary');
-    const beforeFont=await evaluate(`parseFloat(getComputedStyle(document.querySelector('.route-station-search input')).fontSize)`);
-    await tap('.planner-text-size button:nth-of-type(2)');
-    const afterFont=await evaluate(`parseFloat(getComputedStyle(document.querySelector('.route-station-search input')).fontSize)`);
-    if(afterFont<=beforeFont)throw new Error('Aa did not enlarge the planner input');
-    await tap('.planner-text-size button:first-child');
-    await tap('.planner-text-size summary');
-    checks.push({label:'desktop-text-size',beforeFont,afterFont});
+    await waitFor(`Boolean(history.state?.bahnConnectionsPanel)`,'Opened planner has no history entry');
+    // The marker is gone once the new document runs, so the checks never read the old page.
+    await evaluate(`window.beforeReload=true`);
     await command('Page.reload');
-    await waitFor(`document.querySelector('.app-shell')?.dataset.preferencesReady==='true' && Boolean(document.querySelector('.planner-panel'))`,'Reloaded desktop planner missing');
+    await waitFor(`!window.beforeReload && document.querySelector('.app-shell')?.dataset.preferencesReady==='true' && Boolean(document.querySelector('.planner-panel'))`,'Reloaded desktop planner missing');
     await pause(400);
     await evaluate(`history.back()`);
     await waitFor(`!document.querySelector('.planner-panel')`,'Back after reload did not close planner');

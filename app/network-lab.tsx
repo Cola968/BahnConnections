@@ -29,7 +29,7 @@ export function NetworkLab({ open, onClose, selected, routes, stations, liveTrip
   onMobileSheetState: (state: MobileSheetState) => void;
 }) {
   const [tab, setTab] = useState<LabTab>("lage");
-  const controls = usePanelControls("network-lab");
+  const controls = usePanelControls();
   const selectedRoutes = useMemo(() => selected ? routes.filter((route) => route.stops.includes(selected.id)) : [], [routes, selected]);
   const reachable = useMemo(() => selected ? calculateReachability(routes, stations, selected.id, { maxChanges:2, transferMinutes:18, blockedRouteIds, blockedStationIds }) : [], [blockedRouteIds, blockedStationIds, routes, selected, stations]);
   const baseline = useMemo(() => selected ? calculateReachability(routes, stations, selected.id, { maxChanges:2, transferMinutes:18 }) : [], [routes, selected, stations]);
@@ -44,7 +44,7 @@ export function NetworkLab({ open, onClose, selected, routes, stations, liveTrip
 
   return (
     <aside className="network-lab floating-panel mobile-sheet-panel" style={controls.style} aria-label="Netzlabor">
-      <PanelTools controls={controls} label="Netzlabor" onClose={onClose} mobileState={mobileSheetState} onMobileStateChange={onMobileSheetState} mobileSummary={selected ? `Ausgangspunkt ${selected.name}` : "Live-Lage und Simulation"} />
+      <PanelTools label="Netzlabor" onClose={onClose} mobileState={mobileSheetState} onMobileStateChange={onMobileSheetState} mobileSummary={selected ? `Ausgangspunkt ${selected.name}` : "Live-Lage und Simulation"} />
       <header className="lab-head"><span>LIVE-ANALYSE & SIMULATION</span><h2>Was passiert im Netz?</h2><p>{selected ? `Ausgangspunkt ${selected.name}` : "Wähle zuerst einen Bahnhof auf der Karte."}</p></header>
       <nav className="lab-tabs" aria-label="Netzlabor Bereiche">
         {(["lage","reisezeit","simulation","vergleich"] as LabTab[]).map((value) => <button key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value === "lage" ? "Lage" : value === "reisezeit" ? "Reisezeit" : value === "simulation" ? "Was wäre wenn" : "Vergleich"}</button>)}

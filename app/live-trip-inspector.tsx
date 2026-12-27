@@ -79,7 +79,7 @@ export function LiveTripInspector({trip,controls,mobileState,onMobileState,onClo
   const routeSummary=complete?`${from} → ${to}`:detailState==='loading'?'Fahrtverlauf wird geladen …':`Abschnitt: ${from} → ${to}`;
   const status=detailFresh?(stops.some(stop=>stop.realtime)?'Echtzeitprognose':'Fahrplan'):detailState==='loading'?'Wird geladen':stops.length?'Letzter Datenstand':'Verlauf nicht verfügbar';
   return <section className="live-trip-card floating-panel mobile-sheet-panel train-inspector train-inspector-v57" data-tracking={tracked?'true':'false'} style={controls.style} aria-label={`Zug ${trip.name} – Fahrtinformationen`}>
-    <PanelTools controls={controls} label="Fahrtverlauf" mobileTitle={trip.name} mobileSummary={status} fullTitle={routeSummary} onClose={onClose} mobileState={mobileState} onMobileStateChange={onMobileState}/>
+    <PanelTools label="Fahrtverlauf" mobileTitle={trip.name} mobileSummary={status} fullTitle={routeSummary} onClose={onClose} mobileState={mobileState} onMobileStateChange={onMobileState}/>
     <div className="panel-body">
       <header className="train-route-header">
         <div className="train-route-identity"><span className="service-pill" style={serviceBadgeStyle(trip.category,undefined,undefined,trip.name,from)}>{trip.name}</span><span className="train-route-status">{status}</span></div>

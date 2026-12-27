@@ -247,7 +247,7 @@ try {
 
   async function layoutSnapshot(label) {
     return evaluate(`(() => {
-      const selectors = [".topbar", ".station-search", ".header-actions", ".mobile-sheet-panel", ".journey-mobile-overview", ".model-stop-list", ".mobile-sheet-restore"];
+      const selectors = [".topbar", ".station-search", ".header-actions", ".mobile-sheet-panel", ".jr-head", ".jr-stops", ".mobile-sheet-restore"];
       const rect = (element) => element ? ({ x:Math.round(element.getBoundingClientRect().x), y:Math.round(element.getBoundingClientRect().y), width:Math.round(element.getBoundingClientRect().width), height:Math.round(element.getBoundingClientRect().height) }) : null;
       return {
         label:${JSON.stringify(label)},
@@ -277,6 +277,10 @@ try {
   await command("Emulation.setTimezoneOverride", { timezoneId:"Europe/Berlin" });
   await command("Page.navigate", { url });
   await pause(6500);
+  if (!await evaluate(`Boolean(document.querySelector('.planner-panel .plan-button'))`)) throw new Error('App startet nicht mit der Verbindungssuche');
+  await screenshot("390-start");
+  await tap(".mobile-navigation button:nth-of-type(2)");
+  await pause(400);
   const snapshots = [await layoutSnapshot("390x844 initial")];
   await screenshot("390-initial");
   const mobileSearchDock = await evaluate(`(() => { const dock=document.querySelector(".mobile-search-dock .station-search")?.getBoundingClientRect(); const nav=document.querySelector(".mobile-navigation")?.getBoundingClientRect(); return {visible:Boolean(dock&&dock.width>200&&dock.height>=52),aboveNav:Boolean(dock&&nav&&dock.bottom<=nav.top-6),overflow:document.documentElement.scrollWidth>innerWidth+1}; })()`);
@@ -288,7 +292,7 @@ try {
   await screenshot('390-menu');
   await pause(250);
   await tap(".map-menu-dismiss button");
-  await tap(".mobile-navigation button:nth-of-type(2)");
+  await tap(".mobile-navigation button:nth-of-type(1)");
   await pause(700);
   snapshots.push(await layoutSnapshot("390x844 planner"));
   await screenshot("390-planner");
@@ -324,16 +328,14 @@ try {
   if (journeyLoaded) {
     const mobileJourneyText = await evaluate(`document.querySelector(".journey-card")?.textContent ?? ""`);
     if (/Zugang\s+(?:über|via)/i.test(mobileJourneyText)) throw new Error("Technischer Zugangszusatz ist in der mobilen Journey sichtbar");
-    const mobileOverflow = await evaluate(`Array.from(document.querySelectorAll(".journey-card,.live-journey-leg,.leg-route-line,.live-stop-list li")).some(el=>el.scrollWidth>el.clientWidth+1)`);
+    const mobileOverflow = await evaluate(`Array.from(document.querySelectorAll(".journey-card,.jr-row,.jr-leg,.jr-stops li")).some(el=>el.scrollWidth>el.clientWidth+1)`);
     if (mobileOverflow) throw new Error("Mobile Journey hat horizontalen Overflow");
   }
   if (useJourneyFixture) {
-    await tap('.journey-alternatives summary');
-    await tap('.journey-alternatives>div>button:first-child');
-    if (!await evaluate(`[document.querySelector('.mobile-sheet-summary'),document.querySelector('.live-journey-leg header')].some(el=>el?.textContent.includes('ICE 1207'))`)) throw new Error('Alternative wird nicht gemeinsam ausgewählt');
-    await tap('.journey-alternatives summary');
-    await tap('.journey-alternatives>div>button:first-child');
-    if (await evaluate(`Array.from(document.querySelectorAll('.live-journey-leg')).some(el=>el.scrollWidth>el.clientWidth+1)`)) throw new Error('Fahrtdetails werden horizontal abgeschnitten');
+    await tap('.jr-item:not(.selected) .jr-row');
+    if (!await evaluate(`document.querySelectorAll('.jr-item.selected').length===1&&document.querySelector('.jr-item.selected .jr-detail .jr-line')?.textContent.includes('ICE 1207')`)) throw new Error('Alternative wird nicht gemeinsam ausgewählt');
+    await tap('.jr-item:not(.selected) .jr-row');
+    if (await evaluate(`Array.from(document.querySelectorAll('.jr-leg')).some(el=>el.scrollWidth>el.clientWidth+1)`)) throw new Error('Fahrtdetails werden horizontal abgeschnitten');
   }
 
   if (journeyLoaded) {
@@ -368,7 +370,7 @@ try {
     if (closed.sheetState !== "closed" || journeyPreserved || closed.elements[".mobile-sheet-restore"]) throw new Error("X schließt das Sheet nicht zuverlässig oder verliert die Verbindung");
     snapshots.push(closed);
     await screenshot("390-closed");
-    await tap(".mobile-navigation button:nth-of-type(2)"); await tap(".plan-button"); await waitFor(`Boolean(document.querySelector(".journey-card"))`,"New journey missing");
+    await tap(".mobile-navigation button:nth-of-type(1)"); await tap(".plan-button"); await waitFor(`Boolean(document.querySelector(".journey-card"))`,"New journey missing");
     await pause(300);
   }
 
@@ -379,7 +381,7 @@ try {
     await setViewport(width,844);
     await tap('.mobile-sheet-actions button:last-child');
     if (await evaluate(`Boolean(document.querySelector('.mobile-sheet-panel'))`)) throw new Error(`X bei ${width}px reagiert nicht`);
-    await tap(".mobile-navigation button:nth-of-type(2)"); await tap(".plan-button"); await waitFor(`Boolean(document.querySelector(".journey-card"))`,"New journey missing");
+    await tap(".mobile-navigation button:nth-of-type(1)"); await tap(".plan-button"); await waitFor(`Boolean(document.querySelector(".journey-card"))`,"New journey missing");
     snapshots.push(await layoutSnapshot(`${width} restored`));
   }
   await setViewport(844, 390);
@@ -398,7 +400,7 @@ try {
 
   await tap(".mobile-sheet-actions button:last-child");
   if (await evaluate(`Boolean(document.querySelector(".mobile-sheet-panel"))`)) throw new Error("Sheet bleibt im Querformat trotz X sichtbar");
-  await tap(".mobile-navigation button:nth-of-type(2)"); await tap(".plan-button"); await waitFor(`Boolean(document.querySelector(".journey-card"))`,"New journey missing");
+  await tap(".mobile-navigation button:nth-of-type(1)"); await tap(".plan-button"); await waitFor(`Boolean(document.querySelector(".journey-card"))`,"New journey missing");
   await setViewport(1440, 900);
   for (const width of [1024,1280,1440,1920]) {
     await setViewport(width,900);
@@ -410,7 +412,7 @@ try {
     snapshots.push(await layoutSnapshot(width+' desktop journey'));
   }
   await screenshot('1920-desktop-journey');
-  await tap('.journey-mobile-overview>button');
+  await tap('.jr-change');
   if (await evaluate(`Boolean(document.querySelector('.journey-card'))`)) throw new Error('Suche ändern lässt Inspector parallel stehen');
   await tap('.planner-return');
   if (!await evaluate(`Boolean(document.querySelector('.journey-card'))`)) throw new Error('Rückkehr verliert die Verbindung');
@@ -501,7 +503,7 @@ try {
     await setViewport(390,844);
     await tap('.mobile-navigation button:nth-of-type(3)');
     await waitFor("Boolean(document.querySelector('.station-card'))","Radar QA needs a selected station");
-    await tap('.mobile-navigation button:first-of-type');
+    await tap('.mobile-navigation button:nth-of-type(2)');
     await tap('.mobile-map-view-button');
     if(!await evaluate("document.querySelector('.map-filter-master input').checked"))await tap('.map-filter-master input');
     await tap('.map-menu-dismiss button');
@@ -568,30 +570,30 @@ try {
       await setViewport(320,740);
       for (const scenario of realtimeScenarios) {
         activeJourneys = [journeyFixture(fixtureJourney,scenario),alternativeJourney];
-        await tap('.mobile-navigation button:nth-of-type(2)');
+        await tap('.mobile-navigation button:nth-of-type(1)');
         if (await evaluate(`Boolean(document.querySelector('.journey-card'))`)) {
           // The previous stop screenshot scrolled the header beneath the sticky sheet controls.
           await evaluate(`document.querySelector('.panel-body').scrollTop=0`);
           if (await evaluate(`document.querySelector('.app-shell').dataset.mobileSheet`) === 'collapsed') await tap('.mobile-sheet-summary');
-          await tap('.journey-mobile-overview>button');
+          await tap('.jr-change');
         }
         await tap('.plan-button');
-        await waitFor("Boolean(document.querySelector('.live-stop-list .realtime-time'))", "Realtime scenario did not load: "+scenario.name);
+        await waitFor("Boolean(document.querySelector('.jr-stops .realtime-time'))", "Realtime scenario did not load: "+scenario.name);
         await pause(200);
         await tap('.mobile-sheet-summary');
         const state = await evaluate(`(() => {
-          const row=document.querySelector('.live-stop-list li'), time=row?.querySelector('.realtime-time'), actual=time?.querySelector('.realtime-time__actual'), planned=time?.querySelector('del'), platform=row?.querySelector('.realtime-platform');
+          const row=document.querySelector('.jr-stops li'), time=row?.querySelector('.realtime-time'), actual=time?.querySelector('.realtime-time__actual'), planned=time?.querySelector('del'), platform=row?.querySelector('.realtime-platform');
           if (!time) throw new Error('Kein Zeitfeld');
-          const expectedColor=getComputedStyle(document.documentElement).getPropertyValue(${JSON.stringify(scenario.kind === 'early' ? '--status-early' : scenario.tone === 'success' ? '--status-on-time' : scenario.tone === 'warning' ? '--status-delay' : scenario.tone === 'danger' ? '--status-disruption' : '--ink')});
+          const expectedColor=getComputedStyle(document.documentElement).getPropertyValue(${JSON.stringify(scenario.kind === 'early' ? '--status-early' : scenario.tone === 'success' ? '--ink' : scenario.tone === 'warning' ? '--status-delay' : scenario.tone === 'danger' ? '--status-disruption' : '--ink')});
           const probe=document.createElement('span'); probe.style.color=expectedColor; document.body.append(probe); const color=getComputedStyle(probe).color; probe.remove();
-          return {tone:time.dataset.tone,kind:time.className,planned:Boolean(planned),actual:Boolean(actual),delta:time.querySelector('.realtime-time__delta')?.textContent ?? '',aria:time.getAttribute('aria-label'),color:actual ? getComputedStyle(actual).color===color : true,platform:platform?.dataset.changed==='true',overflow:Array.from(document.querySelectorAll('.live-journey-leg,.mobile-sheet-panel,.realtime-time')).some(el=>el.scrollWidth>el.clientWidth+1)};
+          return {tone:time.dataset.tone,kind:time.className,planned:Boolean(planned),actual:Boolean(actual),delta:time.querySelector('.realtime-time__delta')?.textContent ?? '',aria:time.getAttribute('aria-label'),color:actual ? getComputedStyle(actual).color===color : true,platform:platform?.dataset.changed==='true',overflow:Array.from(document.querySelectorAll('.jr-leg,.mobile-sheet-panel,.realtime-time')).some(el=>el.scrollWidth>el.clientWidth+1)};
         })()`);
         const changed=scenario.delay!==0 || scenario.cancelled;
         if(state.tone!==scenario.tone || !state.kind.includes('realtime-time--'+scenario.kind) || state.planned!==Boolean(changed) || state.actual===Boolean(scenario.cancelled) || !state.color || state.overflow || (scenario.platform && !state.platform)) throw new Error(theme+' '+scenario.name+': '+JSON.stringify(state));
         realtimeChecks.push({theme,scenario:scenario.name,...state});
         await evaluate(`document.querySelector('.panel-body').scrollTop=0`);
         await screenshot('320-'+theme+'-'+scenario.name);
-        await evaluate(`document.querySelector('.live-stop-list li').scrollIntoView({block:'center'})`);
+        await evaluate(`document.querySelector('.jr-stops li').scrollIntoView({block:'center'})`);
         await screenshot('320-'+theme+'-'+scenario.name+'-stops');
         snapshots.push(await layoutSnapshot('320 '+theme+' '+scenario.name));
       }
@@ -628,12 +630,12 @@ try {
         await evaluate(`delete document.documentElement.dataset.contrast;delete document.documentElement.dataset.font`);
         await setViewport(width,height);
         const mobile=width<1024;
-        const nav = index => mobile ? '.mobile-navigation button:nth-of-type('+index+')' : '.desktop-navigation button:nth-child('+({1:2,2:1,3:3}[index])+')';
+        const nav = index => mobile ? '.mobile-navigation button:nth-of-type('+({1:2,2:1,3:3}[index])+')' : '.desktop-navigation button:nth-child('+({1:2,2:1,3:3}[index])+')';
         async function matrixCapture(view) {
           await pause(300);
           const state=await evaluate(`(() => {
             const panel=document.querySelector('.mobile-sheet-panel'), controls=panel?.querySelector('.panel-tools'), nav=document.querySelector('.mobile-navigation');
-            const time=document.querySelector('.journey-mobile-overview .realtime-time');
+            const time=document.querySelector('.jr-item.selected .journey-time-range .realtime-time');
             return {horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,
               panelOverflow:Boolean(panel && panel.scrollWidth>panel.clientWidth+1),
               overflowElements:panel ? Array.from(panel.querySelectorAll("*")).filter(e=>e.clientWidth>0 && e.scrollWidth>e.clientWidth+1).slice(0,8).map(e=>({className:e.className,width:e.clientWidth,scrollWidth:e.scrollWidth})) : [],
@@ -676,15 +678,6 @@ try {
         // Sticky header must remain above the visible body after actual scrolling.
         await evaluate(`document.querySelector('.panel-body').scrollTop=180`);
         await matrixCapture('journey-scroll');
-        if(width===1440) {
-          await evaluate(`document.querySelector('.panel-body').scrollTop=0`);
-          const before=await evaluate(`parseFloat(getComputedStyle(document.querySelector('.journey-time-range .realtime-time')).fontSize)`);
-          await tap('.journey-card [aria-label="Verbindung: Schrift größer"]');
-          const after=await evaluate(`parseFloat(getComputedStyle(document.querySelector('.journey-time-range .realtime-time')).fontSize)`);
-          if(after<=before) throw new Error('Inspector text size control does not enlarge primary times');
-          await matrixCapture('journey-large-type');
-          await tap('.journey-card [aria-label="Verbindung: Schriftgröße zurücksetzen"]');
-        }
       }
     }
   }
@@ -858,7 +851,7 @@ try {
   await writeFile(join(outputDirectory, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify(report, null, 2));
 } catch(error) {
-  try{await screenshot("failure");await writeFile(join(outputDirectory,"failure.json"),JSON.stringify(await evaluate("({panel:document.querySelector('.app-shell')?.dataset.primaryPanel,message:document.querySelector('.planner-message')?.textContent,journey:!!document.querySelector('.journey-card'),stops:document.querySelectorAll('.live-stop-list li').length})"),null,2));}catch{}
+  try{await screenshot("failure");await writeFile(join(outputDirectory,"failure.json"),JSON.stringify(await evaluate("({panel:document.querySelector('.app-shell')?.dataset.primaryPanel,message:document.querySelector('.planner-message')?.textContent,journey:!!document.querySelector('.journey-card'),stops:document.querySelectorAll('.jr-stops li').length})"),null,2));}catch{}
   throw error;
 } finally {
   shuttingDown = true;

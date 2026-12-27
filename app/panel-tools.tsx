@@ -1,52 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { UiIcon } from "./ui-icon";
 
-export type PanelControls = {
-  style: CSSProperties;
-  smaller: () => void;
-  larger: () => void;
-  reset: () => void;
-  scale: number;
-};
+export type PanelControls = { style:CSSProperties };
 
 export type MobileSheetState = "expanded" | "collapsed" | "closed" | "half";
 
 export const MOBILE_SHEET_HEIGHT_EVENT = "bahnconnections:mobile-sheet-height";
 
-export function usePanelControls(id: string): PanelControls {
-  const storageKey = `bahnconnections-panel-${id}`;
-  const [scale, setScale] = useState(1);
-  const [ready, setReady] = useState(false);
+/** Text size is one app-wide setting; panels no longer scale on their own. */
+const PANEL_CONTROLS:PanelControls = { style:{ "--panel-scale":1 } as CSSProperties };
+export const usePanelControls = ():PanelControls => PANEL_CONTROLS;
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null") as { scale?: number } | null;
-        if (saved?.scale && Number.isFinite(saved.scale)) setScale(Math.max(.85, Math.min(1.25, saved.scale)));
-      } catch { /* Panel preferences are optional. */ }
-      setReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [storageKey]);
-
-  useEffect(() => {
-    if (!ready) return;
-    try { localStorage.setItem(storageKey, JSON.stringify({ scale })); } catch { /* Private browsing can deny preference storage. */ }
-  }, [ready, scale, storageKey]);
-
-  return {
-    style:{ "--panel-scale":scale } as CSSProperties,
-    smaller:() => setScale((value) => Math.max(.85, Math.round((value - .1) * 100) / 100)),
-    larger:() => setScale((value) => Math.min(1.25, Math.round((value + .1) * 100) / 100)),
-    reset:() => setScale(1),
-    scale,
-  };
-}
-
-export function PanelTools({ controls, label, onClose, mobileState, onMobileStateChange, mobileTitle, mobileSummary, subNavigation, fullTitle, compact = false }: {
-  controls: PanelControls;
+export function PanelTools({ label, onClose, mobileState, onMobileStateChange, mobileTitle, mobileSummary, subNavigation, fullTitle, compact = false }: {
   compact?: boolean;
   label: string;
   onClose?: () => void;
@@ -100,7 +67,7 @@ export function PanelTools({ controls, label, onClose, mobileState, onMobileStat
       startHeight,
       lastHeight:startHeight,
       minHeight:100,
-      maxHeight:Math.max(100, (window.visualViewport?.height ?? window.innerHeight) - headerHeight - navigationHeight - 8),
+      maxHeight:Math.max(100, (window.visualViewport?.height ?? window.innerHeight) - headerHeight - navigationHeight),
       dragged:false,
       expandedDuringDrag:false,
       panel,
@@ -156,7 +123,6 @@ export function PanelTools({ controls, label, onClose, mobileState, onMobileStat
     <h1>{label}</h1>
     <div className="planner-header-actions">
       <button type="button" className="planner-expand" aria-label={`${label} ${mobileState === "collapsed" ? "vergrößern" : "minimieren"}`} onClick={() => selectSize(mobileState === "collapsed" ? "expanded" : "collapsed")}><UiIcon name="chevron" /></button>
-      <details className="planner-text-size"><summary aria-label="Schriftgröße">Aa</summary><div><button type="button" onClick={controls.smaller} aria-label="Schrift kleiner">A−</button><button type="button" onClick={controls.larger} aria-label="Schrift größer">A+</button><button type="button" onClick={controls.reset} aria-label="Schriftgröße zurücksetzen">↺</button></div></details>
       <button type="button" onClick={onClose} aria-label={`${label} schließen`}><UiIcon name="close" /></button>
     </div>
   </div>;
@@ -165,7 +131,7 @@ export function PanelTools({ controls, label, onClose, mobileState, onMobileStat
     <div className={`panel-tools${subNavigation ? " station-sheet-header" : ""}`} ref={toolsRef}
       onPointerDown={(event) => { if (!(event.target instanceof Element && event.target.closest('button'))) startMobileDrag(event); }}
       onPointerMove={moveMobileDrag} onPointerUp={finishMobileDrag} onPointerCancel={finishMobileDrag}>
-      <span className="panel-drag-label" title="Feste Detailspalte"><i />{subNavigation ? mobileTitle ?? label : label}</span>
+      <span className="panel-drag-label" title="Feste Detailspalte"><i />{mobileTitle ?? label}</span>
       {mobileState && onMobileStateChange && <button
         type="button"
         className="mobile-sheet-summary"
@@ -182,9 +148,6 @@ export function PanelTools({ controls, label, onClose, mobileState, onMobileStat
         title="Stufenlos hoch- oder runterschieben"
       ><i aria-hidden="true" /><span><b title={fullTitle}>{mobileTitle ?? label}</b>{mobileSummary && <small>{mobileSummary}</small>}</span><em aria-hidden="true">{mobileState === "expanded" ? "⌄" : "⌃"}</em></button>}
       <div className="desktop-panel-actions">
-        <button onClick={controls.smaller} disabled={controls.scale <= .85} aria-label={`${label}: Schrift kleiner`}>A−</button>
-        <button onClick={controls.larger} disabled={controls.scale >= 1.25} aria-label={`${label}: Schrift größer`}>A+</button>
-        <button onClick={controls.reset} aria-label={`${label}: Schriftgröße zurücksetzen`} title="Schriftgröße zurücksetzen">↺</button>
         {onClose && <button type="button" onClick={(event) => { event.stopPropagation(); onClose(); }} aria-label={`${label} schließen`}><UiIcon name="close" /></button>}
       </div>
       {mobileState && onMobileStateChange && <div className="mobile-sheet-actions">

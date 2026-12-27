@@ -39,7 +39,7 @@ try{
   await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await command('Page.navigate',{url:base+'/?station=berlin'});
   await waitFor("Boolean(document.querySelector('.station-card'))",'Station missing');
-  await click('.mobile-navigation button:first-of-type');await click('.mobile-map-view-button');
+  await click('.mobile-navigation button:nth-of-type(2)');await click('.mobile-map-view-button');
   if(!await evaluate("document.querySelector('.map-filter-master input').checked"))await click('.map-filter-master input');
   await click('.map-menu-dismiss button');await waitFor("Boolean(document.querySelector('.live-train-wrap,.live-cluster-wrap'))",'Markers missing');
   await waitFor("Array.from(document.querySelectorAll('.live-cluster b')).some(e=>Number(e.textContent)===2)",'Nearby trains must form a compact group at overview zoom');

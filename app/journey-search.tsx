@@ -24,7 +24,8 @@ function readableLocalDateTime(value:string) {
   const [date,time=""] = value.split("T");
   const [year,month,day] = date.split("-");
   if (!year || !month || !day) return "Datum und Zeit wählen";
-  return `${day}.${month}.${year} · ${time.slice(0,5) || "--:--"}`;
+  const weekday = new Intl.DateTimeFormat("de-DE", { weekday:"short", timeZone:"UTC" }).format(new Date(`${date}T12:00:00Z`));
+  return `${weekday} ${day}.${month}.${year}, ${time.slice(0,5) || "--:--"}`;
 }
 
 export function JourneySearch(props:JourneySearchProps) {
@@ -50,7 +51,7 @@ export function JourneySearch(props:JourneySearchProps) {
       <button type="button" className="planner-now" onClick={props.onNow} aria-label="Abfahrt auf jetzt setzen">{props.language==="en"?"Leave now":"Jetzt abfahren"}</button>
       <div className="planner-departure"><label><span className="planner-date-label">Datum & Zeit</span><span className="planner-date-control"><button type="button" className="planner-date-trigger" onClick={openDeparturePicker} aria-label={`${options.arriveBy ? "Ankunft" : "Abfahrt"} ändern: ${readableDeparture}`}><span>{readableDeparture}</span><UiIcon name="clock" width="18" height="18" /></button><input ref={departurePicker} className="planner-datetime-native" type="datetime-local" step="60" value={props.departure} onChange={event => props.onDeparture(event.target.value)} aria-label="Datum und Uhrzeit eingeben" /></span></label></div>
     </div>
-    <div className="planner-day-actions" role="group" aria-label="Reisetag wechseln">{([-1,1] as const).map(days=><button type="button" key={days} disabled={!shiftPlannerDay(props.departure,days)} onClick={()=>{const value=shiftPlannerDay(props.departure,days);if(value)props.onDeparture(value);}}>{days<0?'Einen Tag früher':'Einen Tag später'}</button>)}</div>
+    <div className="planner-day-actions" role="group" aria-label="Reisetag wechseln">{([-1,1] as const).map(days=><button type="button" key={days} disabled={!shiftPlannerDay(props.departure,days)} onClick={()=>{const value=shiftPlannerDay(props.departure,days);if(value)props.onDeparture(value);}}>{days<0?'Tag früher':'Tag später'}</button>)}</div>
     {props.actionPlacement !== "footer" && <PlannerSearchAction {...props}/>}
     <details className="filter-drawer route-options">
       <summary><b>Optionen</b><small>{activeFilters ? `${activeFilters} aktiv` : "Alle Verkehrsmittel"}</small></summary>

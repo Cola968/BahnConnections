@@ -23,6 +23,8 @@ export function usePanelHistory(open:boolean,onClose:()=>void,ready:boolean) {
         const state={...window.history.state};delete state.bahnConnectionsPanel;
         window.history.replaceState(state,"",window.location.href);
       }
+      // The view the app starts with is home, so Back leaves the app from there.
+      if(open)return;
     }
     if(open&&!owned.current){
       const token=window.crypto.randomUUID();

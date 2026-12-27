@@ -37,13 +37,13 @@ try {
       return mode === "down" ? route.fulfill({ status:502, json:{ journeys:[], warnings:["down"] } }) : route.fulfill({ json:{ journeys:[journey(track)] } });
     });
     await page.goto(base, { waitUntil:"networkidle" });
-    const openPlanner = async () => { if (width < 1024) await page.locator(".mobile-navigation button", { hasText:"Planen" }).click(); };
+    const openPlanner = async () => { if (width < 1024) await page.locator(".mobile-navigation button", { hasText:"Reise" }).click(); };
     await openPlanner();
     await page.locator(".plan-button").click();
     const box = page.locator(".journey-disruption-box");
     await box.waitFor();
     assert.match(await box.innerText(), /Anschluss an RE 1 wird voraussichtlich verpasst/);
-    assert.match(await page.locator(".transfer-step").innerText(), /voraussichtlich verpasst/);
+    assert.match(await page.locator(".jr-transfer").innerText(), /voraussichtlich verpasst/);
 
     await page.locator(".journey-watch button").click();
     await page.locator(".journey-watch small[role=status]", { hasText:"Zuletzt geprüft" }).waitFor();

@@ -2,7 +2,7 @@
    Map = content ground. Glass = navigation/material layer. Data stays flat. */
 
 :root {
-  --radius-control:14px;
+  
   --radius-panel:24px;
   --radius-sheet:28px;
   --designer-hairline:color-mix(in srgb,var(--ink) 13%,transparent);

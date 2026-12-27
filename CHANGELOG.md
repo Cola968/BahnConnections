@@ -1,6 +1,10 @@
 # V58.0 · Neue Oberfläche und verlässliche Anschlüsse
 
-- Flaches, ruhiges Design mit eigener Schrift, einer Aktionsfarbe und Dark Mode nach Systemeinstellung.
+- Neue Oberfläche in Gelb und Schwarz nach dem Vorbild des Abfahrtsplans, neues Logo, Dark Mode nach Systemeinstellung.
+- Suchergebnisse als Liste mit aufklappbarem Reiseverlauf, dazu „Früher“ und „Später“.
+- Abfahrtstafel in der Reihenfolge Zeit, Zug, Ziel, Gleis; Pünktliches bleibt neutral.
+- Die App startet auf allen Geräten mit der Verbindungssuche. „Zurück“ verlässt sie von dort.
+- Schriftgröße nur noch zentral in den Einstellungen statt je Fenster.
 - Verpasste Anschlüsse werden erkannt (vorher als „0 Min. Umstieg“ angezeigt); Fußwege zählen mit.
 - „Ab hier neu suchen“ bei Ausfall oder verpasstem Anschluss.
 - Verbindung beobachten: Verspätung, Gleiswechsel und Ausfall, solange die App geöffnet ist.

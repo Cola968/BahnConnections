@@ -18,7 +18,7 @@ export type PlannerPanelProps = {
 export function PlannerPanel(props:PlannerPanelProps) {
   const search=props.search;
   return <aside className="explore-card planner-panel floating-panel mobile-sheet-panel" style={props.controls.style}>
-    <PanelTools compact controls={props.controls} label="Verbindung planen" onClose={props.onClose} mobileState={props.sheetState} onMobileStateChange={props.onSheetState}/>
+    <PanelTools compact label="Verbindung planen" onClose={props.onClose} mobileState={props.sheetState} onMobileStateChange={props.onSheetState}/>
     <div className="panel-body" onScroll={props.onScroll}>
       <NetworkNotice/>
       {props.returnLabel&&<button type="button" className="planner-return" onClick={props.onReturn}>← Zur ausgewählten Verbindung <span>{props.returnLabel}</span></button>}

@@ -102,7 +102,7 @@
 .planner-message { border:1px solid var(--line-subtle); border-radius:11px; background:var(--elevated-soft); }
 .app-update-notice { border-color:var(--line-subtle); border-radius:16px; box-shadow:var(--shadow-menu); }
 .app-update-actions button,.app-update-actions a { border-radius:10px; }
-.app-update-actions button:first-child { background:var(--action-fill); color:#fff; }
+.app-update-actions button:first-child { background:var(--action-fill); color:var(--on-action); }
 
 /* V35 · native-feeling controls */
 button { transition:background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast),transform var(--motion-fast) var(--motion-press),box-shadow var(--motion-fast); }

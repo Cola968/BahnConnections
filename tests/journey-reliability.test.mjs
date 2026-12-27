@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { journeyDisruption, transferAt } from "../app/transfer-safety.ts";
+import { journeyStatus } from "../app/journey-status.ts";
 import { findSameJourney, journeyChanges } from "../app/journey-watch.ts";
 import { addRecentSearch, parseStoredResult, serializeResult } from "../app/offline-journeys.ts";
 
@@ -71,4 +72,14 @@ test("recent searches are unique and capped", () => {
   recent = addRecentSearch(recent, from, { ...to, id:"y5" });
   assert.equal(recent.length, 5);
   assert.equal(recent[0].to.id, "y5");
+});
+
+test("punctuality is only claimed when realtime and planned times are known", () => {
+  const planned = { from:{ ...stop("A", "1"), scheduledDeparture:at(0) }, to:{ ...stop("B", "2"), scheduledArrival:at(10) } };
+  assert.equal(journeyStatus(journey(leg("a", 0, 10, planned))).text, "Pünktlich");
+  assert.equal(journeyStatus(journey(leg("a", 0, 10, { ...planned, realtime:false }))).text, "Nach Fahrplan");
+  assert.equal(journeyStatus(journey(leg("a", 0, 10, { to:planned.to }))).text, "Nach Fahrplan");
+  assert.equal(journeyStatus(journey(leg("a", 0, 10, { delay:3 }))).text, "Abfahrt +3 Min., Ankunft +3 Min.");
+  assert.equal(journeyStatus(journey(leg("a", 0, 10), leg("b", 12, 30))).text, "Knapper Umstieg");
+  assert.equal(journeyStatus(journey(leg("a", 0, 10, { cancelled:true }))).tone, "danger");
 });

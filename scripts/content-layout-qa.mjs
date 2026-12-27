@@ -213,6 +213,8 @@ try {
   await setViewport(390,844);
   await command('Page.navigate',{url:stationLoadingOnly?new URL('/',url).href:url});
   if(stationLoadingOnly) {
+    await waitFor(`document.querySelector('.app-shell')?.dataset.preferencesReady==='true'`,'Hydration missing');
+    await tap('.mobile-navigation button:nth-of-type(2)');
     await waitFor(`Boolean(document.querySelector('path.station-point[aria-label^="Berlin Hbf"]'))`,'Berlin marker missing');
     await pause(800);
     await command('Emulation.setCPUThrottlingRate',{rate:4});
@@ -270,9 +272,9 @@ try {
       const panel=document.querySelector('.floating-panel'),head=panel?.querySelector('.panel-tools'),body=panel?.querySelector('.panel-body');
       const hr=head?.getBoundingClientRect(),br=body?.getBoundingClientRect();
       const visible=el=>Boolean(el.getClientRects().length)&&getComputedStyle(el).visibility!=='hidden';
-      const overflow=[...document.querySelectorAll('.panel-body,.board-row-summary,.realtime-time,.station-line-row,.live-stop-list li,.journey-time-range')].filter(visible).filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className);
+      const overflow=[...document.querySelectorAll('.panel-body,.board-row-summary,.realtime-time,.station-line-row,.jr-stops li,.journey-time-range')].filter(visible).filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className);
       const overlaps=[];
-      for(const row of document.querySelectorAll('.board-row-summary,.station-line-row,.live-stop-list li')) {
+      for(const row of document.querySelectorAll('.board-row-summary,.station-line-row,.jr-stops li')) {
         if(!visible(row))continue;
         const children=[...row.children].filter(visible);
         for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++) {
@@ -309,7 +311,7 @@ try {
   await pause(1200);
   if(await evaluate(`Boolean(document.querySelector('.station-card,.mobile-sheet-restore,.leaflet-rail-routes-pane canvas[data-route-count]:not([data-route-count="0"])'))`))throw new Error('Close left station state or map geometry behind');
   // Exercise the planner, journey inspector and delayed response after closing.
-  await tap('.mobile-navigation button:nth-of-type(2)');
+  await tap('.mobile-navigation button:nth-of-type(1)');
   await waitFor(`Boolean(document.querySelector('.planner-date-trigger'))`,'Planner did not open after mobile navigation');
   await evaluate(`document.querySelector('.planner-date-trigger').scrollIntoView({block:'center'})`);
   await inspect('Planner date accessible');
@@ -344,7 +346,7 @@ try {
   }
   await setViewport(390,844);
   await tap('.simple-more-popover .map-menu-dismiss button');
-  await tap('.mobile-navigation button:nth-of-type(2)');
+  await tap('.mobile-navigation button:nth-of-type(1)');
   await tap('.plan-button');
   await tap('.planner-header-actions>button:last-child');
   await pause(1400);

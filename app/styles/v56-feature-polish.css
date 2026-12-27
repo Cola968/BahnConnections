@@ -34,7 +34,7 @@
 .app-shell .board-filter-bottom {display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 0 4px;border-top:1px solid var(--line-subtle);}
 .app-shell .board-filter-bottom button {min-height:44px;border-radius:12px;padding:10px 14px;font-size:.82rem;font-weight:700;}
 .app-shell .board-filter-bottom .board-filter-reset {background:none;border:0;color:var(--muted);margin:0;white-space:nowrap;}
-.app-shell .board-filter-bottom .board-filter-apply {flex:1;border:1px solid var(--action);background:var(--action);color:#fff;}
+.app-shell .board-filter-bottom .board-filter-apply {flex:1;border:1px solid var(--action);background:var(--action);color:var(--on-action);}
 .app-shell .board-filter-extra {margin-top:7px;border-top:1px solid var(--line-subtle);}
 .app-shell .board-filter-extra summary {min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:.79rem;cursor:pointer;}
 .app-shell .board-filter-extra .board-filter-utilities {margin-top:0;}

@@ -131,7 +131,7 @@ export function NetworkStats({ open, onClose, stations, liveTrips, selectedStati
   onMobileSheetState: (state: MobileSheetState) => void;
 }) {
   const [tab, setTab] = useState<StatsTab>("overview");
-  const controls = usePanelControls("network-report");
+  const controls = usePanelControls();
   const model = useMemo(() => buildNetworkModel(stations), [stations]);
   const live = useMemo(() => {
     const trips = liveTrips.filter((trip) => trip.category === "fern");
@@ -143,7 +143,7 @@ export function NetworkStats({ open, onClose, stations, liveTrips, selectedStati
 
   return (
     <aside className="stats-panel floating-panel mobile-sheet-panel" style={controls.style} aria-label="Netz- und Qualitätsstatistiken">
-      <PanelTools controls={controls} label="Netzreport" onClose={onClose} mobileState={mobileSheetState} onMobileStateChange={onMobileSheetState} mobileSummary={`Datenstand ${REPORT_YEAR}`} />
+      <PanelTools label="Netzreport" onClose={onClose} mobileState={mobileSheetState} onMobileStateChange={onMobileSheetState} mobileSummary={`Datenstand ${REPORT_YEAR}`} />
       <div className="panel-body">
       <header className="stats-head">
         <div><span className="eyebrow plain">BAHNCONNECTIONS NETZREPORT</span><h2>Netz & Qualität</h2><p>Datenstand: {REPORT_YEAR} · Fahrplan {SCHEDULE_YEAR} · jährliche Aktualisierung</p></div>

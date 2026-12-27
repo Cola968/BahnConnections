@@ -29,3 +29,8 @@ export type IconName = keyof typeof paths;
 export function UiIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...props}>{paths[name]}</svg>;
 }
+
+/** A turnout seen from above: one track, one connection. */
+export function BrandMark() {
+  return <svg className="brand-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="5" fill="#141414"/><path d="M11 5v22M11 23c0-7 10-6 10-13V5" fill="none" stroke="#ffd500" strokeWidth="4"/></svg>;
+}

@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 
 const read = name => readFile(new URL("../"+name,import.meta.url),"utf8");
 const [page,board,stationLines,manifest,worker,tripTrimming,trackRouting,liveJourney,transitous,panelTools,planner,navigation,alternatives,installPage,installClient,desktop,...styles] = await Promise.all([
-  "app/page.tsx","app/live-board.tsx","app/station-lines.tsx","app/manifest.ts","public/sw.js","app/trip-trimming.ts","app/track-routing.ts","app/live-journey.ts","app/transitous.ts","app/panel-tools.tsx","app/journey-search.tsx","app/desktop-navigation.tsx","app/journey-alternatives.tsx","app/install/page.tsx","app/install/install-client.tsx","app/desktop-workspace.css",
+  "app/page.tsx","app/live-board.tsx","app/station-lines.tsx","app/manifest.ts","public/sw.js","app/trip-trimming.ts","app/track-routing.ts","app/live-journey.ts","app/transitous.ts","app/panel-tools.tsx","app/journey-search.tsx","app/desktop-navigation.tsx","app/journey-results.tsx","app/install/page.tsx","app/install/install-client.tsx","app/desktop-workspace.css",
   "app/styles/tokens.css","app/styles/controls.css","app/styles/workspace.css","app/styles/transport.css","app/styles/design.css","app/styles/planner.css","app/styles/navigation.css",
 ].map(read));
 const mapLifecycle = await read("app/use-leaflet-map.ts");
@@ -45,7 +45,7 @@ const versionMetadata = await read("public/version.json");
 const declaredVersion = appVersion.match(/APP_VERSION = "([^\"]+)"/)?.[1];
 const publicVersion = JSON.parse(versionMetadata);
 check("Pure shared realtime thresholds and unknown status",realtime.includes('greenThrough:0') && realtime.includes('warningThrough:10') && realtime.includes('if (!scheduled || !actual) return base') && !realtime.includes('fetch('));
-check("Journey and board use the same time and platform components",[page,board].every(source => source.includes('<RealtimeTime') && source.includes('<RealtimePlatform')));
+check("Journey and board use the same time and platform components",[alternatives,board].every(source => source.includes('<RealtimeTime') && source.includes('<RealtimePlatform')));
 check("Delay semantics include text, struck-through schedule and accessible labels",realtimeTime.includes('<del className="realtime-time__planned">') && realtimeTime.includes('realtimeStatusLabel(state)') && realtimeTime.includes('<span className="sr-only">{accessibleLabel}</span>') && !realtimeTime.includes('role="img"') && realtimePlatform.includes('<span className="sr-only">{state.label}</span>') && !realtimePlatform.includes('role="img"'));
 check("Departures use source-age-aware actual/scheduled timestamps for filtering and sorting",board.includes('boardPredictionFresh(updatedAt,now,stale)') && board.includes("boardEventTime(entry,boardLive)") && board.includes("boardEventTime(a,boardLive)") && board.includes("actual={boardDisplayActual(entry,boardLive)}") && board.includes("realtime={boardLive&&entry.realtime}") && boardTiming.includes("age<=150_000"));
 check("No redundant Soll block in stop lists",!page.includes('className="planned-time"') && !board.includes('Soll {time(planned)}'));
@@ -67,10 +67,10 @@ assert.ok(stationMarkerHierarchy({passengerBand:"> 1.000"}).radius>stationMarker
 check("Passenger volume controls size with explicit unknown data",page.includes('dailyPassengers:passengers.daily') && page.includes('hierarchy.unknown') && page.includes('passengers.detail') && !page.includes('<NetworkLab'));
 check("Sheet states keep their own layout",css.includes('[data-mobile-sheet="half"] .mobile-sheet-panel') && css.includes('[data-mobile-sheet="expanded"] .mobile-sheet-panel'));
 check("High contrast strengthens text and lines",css.includes('html[data-contrast="high"] { --muted') && css.includes('html[data-theme="dark"][data-contrast="high"]'));
-check("Journey has one identity and accessible secondary information",page.includes('single-leg') && css.includes('.live-journey-leg.single-leg>header,.live-journey-leg.single-leg>.leg-route-line { display:none; }') && page.includes('<details className="journey-secondary-info">') && page.includes('journey.sourceLabel'));
+check("Journey has one identity and accessible secondary information",alternatives.includes('<h1>') && alternatives.includes('aria-expanded={active}') && page.includes('<details className="journey-secondary-info">') && page.includes('journey.sourceLabel'));
 check("Normal board times are quiet; early arrivals are explicitly green",!board.includes('cancellationLabel={entry.cancellationScope === "stop" ? "Halt entfällt" : "Fahrt entfällt"} showStatus') && realtimeTime.includes('accessibleLabel') && css.includes('--status-on-time:var(--success)') && css.includes('--status-early:var(--success)') && css.includes('.realtime-time--early'));
 check("Live layer status is not exposed as mobile chrome",!page.includes('Live-Ebene aus') && page.includes('Live-Daten nicht aktiv') && page.includes('Keine Echtzeitdaten'));
-check("Dark map keeps real OSM geometry with dark surfaces",css.includes("invert(.90) hue-rotate(180deg) brightness(.70)") && css.includes("--paper:#141922") && mapLifecycle.includes("https://tile.openstreetmap.org/{z}/{x}/{y}.png"));
+check("Dark map keeps real OSM geometry with dark surfaces",css.includes("invert(.90) hue-rotate(180deg) brightness(.70)") && css.includes("--paper:#1c1c1c") && mapLifecycle.includes("https://tile.openstreetmap.org/{z}/{x}/{y}.png"));
 check("Alternative journeys avoid redundant realtime prose",!alternatives.includes('" · mit Echtzeit"') && !alternatives.includes('" · Fahrplan"'));
 check("V40 primary journey removes duplicated mobile prose",!page.includes('journey-quick-facts') && !page.includes('<details className="journey-mobile-data"') && !page.includes('Betreiber nicht gemeldet') && !page.includes('journey-data-note'));
 check("V40 mobile station first layer is reduced",(page.includes('mobileTitle={selected.name} mobileSummary=""') || page.includes('mobileTitle={stationDisplayName(selected.name)} mobileSummary=""')) && stationSubNavigation.includes('label:"Tafel"') && stationSubNavigation.includes('label:"Info"') && css.includes(".station-line-kpis") && css.includes("display:none!important"));
@@ -119,8 +119,8 @@ check("Planner is a controlled extracted view",plannerPanel.includes("<JourneySe
 check("Travel options collapsed by default",planner.includes('<details className="filter-drawer route-options">') && !planner.includes('route-options" open') && planner.includes('className="planner-time-row"'));
 check("All five modes and five transfers retained",["fern","regional","sbahn","ubahn","tram"].every(mode=>planner.includes("'"+mode+"'")) && planner.includes("[0,1,2,3,4,5]"));
 check("Autocomplete has active descendant and Escape handling",(await read("app/smart-search.tsx")).includes("aria-activedescendant"));
-check("Alternative selection and pagination retained",alternatives.includes("onSelect(journey)") && alternatives.includes("alternatives.slice(0,limit)") && alternatives.includes("onMore"));
-check("Transfer displays concrete times, platforms and walks",alternatives.includes("previous.to.track") && alternatives.includes("next.from.track") && alternatives.includes("Fußweg enthalten") && !page.includes("{journeyQuality.score}"));
+check("Alternative selection and pagination retained",alternatives.includes("onSelect(journey)") && alternatives.includes("sorted.slice(0, limit)") && alternatives.includes("onMore"));
+check("Transfer displays concrete times, platforms and walks",alternatives.includes("Min. Umstieg") && alternatives.includes("stop.scheduledTrack") && alternatives.includes("Fußweg eingerechnet") && !page.includes("{journeyQuality.score}"));
 check("Station subnavigation is owned by the stationary header",page.includes("subNavigation={<StationSubNavigation") && panelTools.includes("{subNavigation}") && !page.includes('className="station-section-tabs"') && stationSheetCss.includes("position:static"));
 check("Board controls use progressive disclosure",board.includes("<BoardToolbar") && board.includes("{filtersOpen &&") && boardToolbar.includes("aria-expanded={filtersOpen}") && board.includes("board-data-details"));
 check("Live board is paginated",board.includes("displayLimit") && board.includes("Weitere 50 Fahrten anzeigen"));
